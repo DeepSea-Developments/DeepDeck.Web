@@ -13,15 +13,19 @@ interface JsonLayer {
   uuid?: string
   row0: {
     name: string;
-    keycode: number;
+    key_code: number;
   }[];
   row1: {
     name: string;
-    keycode: number;
+    key_code: number;
   }[];
   row2: {
     name: string;
-    keycode: number;
+    key_code: number;
+  }[];
+  row3: {
+    name: string;
+    key_code: number;
   }[];
   left_encoder_map: {
     cw: number;
@@ -72,114 +76,35 @@ function validateJsonLayer(jsonData: any, uuid_needed: boolean): jsonData is Jso
   // check UUID
   if ( uuid_needed && (
     !jsonData.hasOwnProperty('uuid') ||
-    typeof jsonData.name !== 'string' ||
-    jsonData.name.trim() === '')
+    typeof jsonData.uuid !== 'string' ||
+    jsonData.uuid.trim() === '')
   ) {
     console.log("Not valid layer json. UUID missing");
     return false;
   }
 
-  // -----------------------Check that row0 is an array
-  if (!jsonData.hasOwnProperty('row0') || !Array.isArray(jsonData.row0) || jsonData.row0.length === 0) {
-    console.log("Not valid layer json. Row0 missing");
-    return false;
-  }
-  // Check that row0 lenght
-  if (jsonData.row0.length !== 4) {
-    console.log("Not valid layer json. Row0 does not have 4 elements");
-    return false;
-  }
-  // Check that row0 elements are ok
-  for (const key of jsonData.row0) {
-    if (
-      typeof key !== 'object' ||
-      key === null ||
-      !key.hasOwnProperty('name') ||
-      !key.hasOwnProperty('key_code') ||
-      typeof key.name !== 'string' ||
-      key.name.trim() === '' ||
-      typeof key.key_code !== 'number'
-    ) {
-      console.log("Not valid layer json. Key on row0 not valid");
+  for (const row of ['row0', 'row1', 'row2', 'row3']) {
+    if (!jsonData.hasOwnProperty(row) || !Array.isArray(jsonData[row]) || jsonData[row].length === 0) {
+      console.log(`Not valid layer json. ${row} missing`);
       return false;
     }
-  }
-
-  // -----------------   Check that row1 is an array
-  if (!jsonData.hasOwnProperty('row1') || !Array.isArray(jsonData.row1) || jsonData.row1.length === 0) {
-    console.log("Not valid layer json. Row1 missing");
-    return false;
-  }
-  // Check that row1 lenght
-  if (jsonData.row1.length !== 4) {
-    console.log("Not valid layer json. Row1 does not have 4 elements");
-    return false;
-  }
-  // Check that row1 elements are ok
-  for (const key of jsonData.row1) {
-    if (
-      typeof key !== 'object' ||
-      key === null ||
-      !key.hasOwnProperty('name') ||
-      !key.hasOwnProperty('key_code') ||
-      typeof key.name !== 'string' ||
-      key.name.trim() === '' ||
-      typeof key.key_code !== 'number'
-    ) {
-      console.log("Not valid layer json. Key on row1 not valid");
+    if (jsonData[row].length !== 4) {
+      console.log(`Not valid layer json. ${row} does not have 4 elements`);
       return false;
     }
-  }
-
-  // -----------------   Check that row2 is an array
-  if (!jsonData.hasOwnProperty('row2') || !Array.isArray(jsonData.row2) || jsonData.row2.length === 0) {
-    console.log("Not valid layer json. Row2 missing");
-    return false;
-  }
-  // Check that row2 lenght
-  if (jsonData.row2.length !== 4) {
-    console.log("Not valid layer json. Row2 does not have 4 elements");
-    return false;
-  }
-  // Check that row2 elements are ok
-  for (const key of jsonData.row2) {
-    if (
-      typeof key !== 'object' ||
-      key === null ||
-      !key.hasOwnProperty('name') ||
-      !key.hasOwnProperty('key_code') ||
-      typeof key.name !== 'string' ||
-      key.name.trim() === '' ||
-      typeof key.key_code !== 'number'
-    ) {
-      console.log("Not valid layer json. Key on row2 not valid");
-      return false;
-    }
-  }
-
-  // -----------------   Check that row3 is an array
-  if (!jsonData.hasOwnProperty('row3') || !Array.isArray(jsonData.row3) || jsonData.row3.length === 0) {
-    console.log("Not valid layer json. Row3 missing");
-    return false;
-  }
-  // Check that row3 lenght
-  if (jsonData.row3.length !== 4) {
-    console.log("Not valid layer json. Row3 does not have 4 elements");
-    return false;
-  }
-  // Check that row3 elements are ok
-  for (const key of jsonData.row3) {
-    if (
-      typeof key !== 'object' ||
-      key === null ||
-      !key.hasOwnProperty('name') ||
-      !key.hasOwnProperty('key_code') ||
-      typeof key.name !== 'string' ||
-      key.name.trim() === '' ||
-      typeof key.key_code !== 'number'
-    ) {
-      console.log("Not valid layer json. Key on row3 not valid");
-      return false;
+    // Key labels may be empty (the firmware accepts that), but must be strings.
+    for (const key of jsonData[row]) {
+      if (
+        typeof key !== 'object' ||
+        key === null ||
+        !key.hasOwnProperty('name') ||
+        !key.hasOwnProperty('key_code') ||
+        typeof key.name !== 'string' ||
+        typeof key.key_code !== 'number'
+      ) {
+        console.log(`Not valid layer json. Key on ${row} not valid`);
+        return false;
+      }
     }
   }
 
@@ -275,7 +200,6 @@ export class ApiService {
  
   saveNetwork(data): Observable<any> {    
     return this.http.post<any>(`http://${this.ipAddress}/api/connect`, JSON.stringify(data),).pipe(
-      retry(1),
       catchError(this.errorHandl)
     );
   }
@@ -300,7 +224,6 @@ export class ApiService {
     }
 
     return this.http.post<any>(`http://${this.ipAddress}/api/led`, JSON.stringify(payload)).pipe(
-      retry(1),
       catchError(this.errorHandl)
     );
   }
@@ -324,7 +247,6 @@ export class ApiService {
     }
 
     return this.http.post<any>(`http://${this.ipAddress}/api/proximity`, JSON.stringify(payload)).pipe(
-      retry(1),
       catchError(this.errorHandl)
     );
   }
@@ -347,7 +269,6 @@ export class ApiService {
       //  console.error('Error in deleteElement:', error);
       //  return of({ success: false, message: 'Error deleting the element.' });
       //}
-      retry(1),
       catchError(this.errorHandl)
     );
   }
@@ -389,7 +310,6 @@ export class ApiService {
       JSON.stringify(data),
       { headers }
     ).pipe(
-      retry(1),
       catchError(this.errorHandl)
     );
   }
@@ -446,16 +366,15 @@ export class ApiService {
     if(validateJsonLayer(data,true))
     {
       return this.http.put<any>(`http://${this.ipAddress}/api/layers`,  JSON.stringify(data)).pipe(
-      retry(1),
       catchError(this.errorHandl)
       );
     }
     alert("Internal error: Layer json not valid")
+    return throwError("Layer json not valid");
   }
 
   restoreDefaultSettings(): Observable<any> {        
       return this.http.put<any>(`http://${this.ipAddress}/api/layers/restore`, null).pipe(
-      retry(1),
       catchError(this.errorHandl)
       );
   }
@@ -464,12 +383,11 @@ export class ApiService {
     if(validateJsonLayer(data,true))
     {
       return this.http.post<any>( `http://${this.ipAddress}/api/layers`, JSON.stringify(data),).pipe(
-      retry(1),
       catchError(this.errorHandl)
       );
     } 
     alert("Internal error: Layer json not valid")
-    
+    return throwError("Layer json not valid");
   }
 
   cleanData(): any {
@@ -486,7 +404,6 @@ export class ApiService {
 
   updateMacro(data): Observable<any> {
     return this.http.put<any>(`http://${this.ipAddress}/api/macros`,  JSON.stringify(data)).pipe(
-      retry(1),
       catchError(this.errorHandl)
     ); 
   }

@@ -297,8 +297,9 @@ export class SettingComponent implements OnInit {
       
       
       // this.layer.left_encoder_map.cw = key_code;   
-      const propertyAccessString = `this.${this.seletedDeepFunctionKey}`;
-      eval(`${propertyAccessString} = ${key_code}`);
+      const path = this.seletedDeepFunctionKey.split('.');
+      const last = path.pop();
+      path.reduce((obj, k) => obj[k], this as any)[last] = key_code;
       console.log(this.layer.left_encoder_map.cw)   
     }
   }
