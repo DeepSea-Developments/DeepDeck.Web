@@ -25,7 +25,7 @@ export class NetworkComponent implements OnInit {
   opcionesLeds = [
     { id: 0, nombre: 'LEDs Off', descripcion: 'Turn off all LEDs.' },
     { id: 1, nombre: 'Pulsating LEDs', descripcion: 'The LEDs blink gently in a pulsing pattern.' },
-    { id: 2, nombre: 'Progresive', descripcion: 'The LEDs light up sequentially, creating a progressive effect.' },
+    { id: 2, nombre: 'Progressive', descripcion: 'The LEDs light up sequentially, creating a progressive effect.' },
     { id: 3, nombre: 'Rainbow', descripcion: 'The LEDs display a variety of colors in a rainbow-shaped pattern.' },
     { id: 4, nombre: 'Solid color', descripcion: 'The LEDs display a constant solid color.' },
     { id: 9, nombre: 'Layer color', descripcion: 'Every mapped key shows the colour of the layer that is active, so you can tell layers apart at a glance.' },
@@ -66,10 +66,11 @@ export class NetworkComponent implements OnInit {
          opcionesLeds[0], which is "LEDs Off", and loadLed() only corrects that
          once the device answers - so saving before then, or after a failed
          load, posted mode 0 and turned the LEDs off. */
+      this.getLocalIPAddress();
+      this.apiService.updateIP(this.ipAddress);
       this.loadConfig();
       this.loadLed();
       this.loadProximity();
-      this.getLocalIPAddress();
     }
 
     /* Read the settings off the device first. Without this the controls would
@@ -114,11 +115,17 @@ export class NetworkComponent implements OnInit {
     }
 
     saveNetwork(){
-      console.log(this.network);
+      const bytes = new TextEncoder();
+      const ssid = bytes.encode(this.network.ssid).length;
+      const pass = bytes.encode(this.network.pass).length;
+      if (!ssid || ssid > 31 || pass < 8 || pass > 63) {
+        alert("Use a network name of 1–31 bytes and a password of 8–63 bytes.");
+        return;
+      }
       this.apiService.saveNetwork(this.network).subscribe(
         data => {
-          alert("Changes saved. DeepDeck should restart now!")
-          this.loadConfig();
+          this.network.pass = "";
+          alert("Request received. Wait for the address on the display, then open it to verify the connection.");
         }
       )
     }

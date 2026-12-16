@@ -98,3 +98,43 @@ padding: 2rem;
     margin-left: 5rem;
     padding-right: 5rem;
 }
+.layer-editor { margin-left:3rem; margin-bottom:3rem; }
+.control-grid { padding:30px 0 0 30px; margin-top:35px; }
+@media (max-width: 1250px) {
+  layout-simple .layer-editor { margin:0 auto 32px; width:100%; max-width:100%; padding:12px 15px; }
+  .layer-editor > .row > .col-md-6 { flex:0 0 100%; max-width:100%; }
+  .layer-editor .bg-ahuyama { background:none!important; margin:12px 0 0!important; padding:0; }
+  .layer-editor #ahuyama { width:100%; max-width:450px; }
+  .layer-editor #ahuyama #deepdeck { width:100%!important; height:auto!important; padding:12px 0!important; }
+  .layer-editor #deepdeck .row-5 { margin-left:0!important; width:100%!important; }
+  .layer-editor #deepdeck .key_name_field { margin-left:0!important; }
+  .layer-editor #deepdeck .control-grid { margin:12px 0 0; padding:0; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; }
+  .control-grid::before,.control-grid::after { display:none; }
+  .layer-editor #deepdeck #keydeck li { margin:0; width:100%; height:64px; display:flex; flex-direction:column; justify-content:center; background:#3a3938; }
+  .layer-editor #deepdeck #keydeck li.active { outline:2px solid #ffbc29; }
+  .layer-editor #deepdeck #keydeck span { line-height:1.55; margin:0; padding:0 4px; color:#ddd; }
+  .layer-editor #deepdeck #keydeck .regular-name { font-size:13px; color:white; }
+  .layer-editor .bg-deepDeck > .col-md-12, .layer-editor .text-right { display:flex; gap:4px; padding:0; }
+  .layer-editor .text-right { margin:6px 15px; max-width:calc(100% - 30px); }
+  .layer-editor .btn-p { min-height:44px; flex:1; padding:4px; }
+}
+nav.compact { display: none; }
+@media (max-width: 720px) {
+  layout-simple > app-header, layout-simple mat-sidenav { display: none !important; }
+  nav.compact { display:flex; height:52px; background:#161616; }
+  nav.compact a { flex:1; text-align:center; padding:14px 0; color:white; }
+  nav.compact a.chosen { color:#ffc12f; border-bottom:3px solid currentColor; }
+  layout-simple mat-sidenav-content { margin-left:0 !important; overflow:auto; }
+  layout-simple .container { margin:0; max-width:100%; padding:0 15px; }
+}
+
+.layer-editor #deepdeck .key-color-swatch {width:auto; min-height:4px}
+.layer-editor .knob-head, .layer-editor .knob-control {display:grid!important;grid-template-columns: 42% 29% 29%;align-items:center;width:100%!important;margin:6px 0!important}
+.layer-editor .knob-head {font-weight:bold;color:#ffc12f}
+.layer-editor .knob-control button, .layer-editor .knob-control .description {width:auto!important;min-width:0;margin:2px!important;overflow-wrap:anywhere}
+@media(max-width:720px) {
+  .layer-editor .knob-control .description {font-size:12px}
+  .layer-editor .knob-control i {display:none}
+  .control-grid ul {min-width:0}
+  .layer-editor #deepdeck #keydeck .fixed-name {max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+}

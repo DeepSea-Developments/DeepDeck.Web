@@ -185,9 +185,9 @@ export class ApiService {
     private router: Router
   ) {
     this.currentConfig = JSON.parse(localStorage.getItem('current_config'));
-    this.ipAddress =  localStorage.getItem('ipAddress');
-    // this.ipAddress =  '100.64.66.218'//'192.168.4.1';
-    console.log(this.ipAddress);
+    const host = window.location.hostname;
+    const onboard = /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(host) && /^\d+(\.\d+){3}$/.test(host);
+    this.ipAddress = onboard ? host : (localStorage.getItem('ipAddress') || '192.168.4.1');
   }
 
   updateIP(IP:string){

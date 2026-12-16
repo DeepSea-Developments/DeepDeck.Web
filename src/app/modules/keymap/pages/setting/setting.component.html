@@ -1,5 +1,9 @@
-
-<div class='container' style="margin-left: 3rem !important; margin-bottom: 3rem !important;">
+<div *ngIf="!ready" class="container py-4 text-center">
+  <p role="status">{{ loadFailed ? 'Could not load this layer. Check your connection and try again.' : 'Loading layer…' }}</p>
+  <button [routerLink]="['/keymap']" class="btn-p">Back to layers</button>
+</div>
+<div *ngIf="ready" class='container layer-editor'>
+    <p role="alert" *ngIf="saveFailed">Save failed. Your changes are still here. Check the connection before trying again.</p>
     <div class="row d-flex justify-content-between mb-3"> 
         <div class="col-md-4">
             <input type="text" maxlength="8" class="form-control input-layer" [(ngModel)]="layer.name">
@@ -9,7 +13,7 @@
             <input type="color" id="layer-color" class="color_field" [(ngModel)]="layer.layer_color">
         </div>
         <div class="col-md-8 text-right">
-          <button (click)="saveLayer()"       class="btn-p">Save</button>
+          <button (click)="saveLayer()" [disabled]="saving" class="btn-p">{{ saving ? "Saving…" : "Save" }}</button>
           <button [routerLink]="['/keymap']"  class="btn-p">Cancel</button>
         </div> 
     </div>
@@ -29,7 +33,7 @@
                 <div class="row-5 text-center">
                   <!-- <div class="col col-xl-4" > -->
                     <label for="macro-name" class="key_label">Key Name:</label>
-                    <input type="text" maxlength="6" id="macro-name" class=" key_name_field " [(ngModel)]="KeyName" (input)="onInputChange($event)" placeholder="" [disabled]="indexDeepKey === ''">
+                    <input type="text" maxlength="6" id="macro-name" class=" key_name_field " [ngModel]="KeyName" (ngModelChange)="KeyName = $event; updateKeyName()" placeholder="" [disabled]="!seletedDeepKey">
 
                     <label for="key-color" class="key_label">Key color:</label>
                     <input type="color" id="key-color" class="color_field" *ngIf="seletedDeepKey" [(ngModel)]="seletedDeepKey.color">
@@ -42,29 +46,29 @@
                 </div>
             
                 <!-- <div class="col-md-12"> -->
-                <div class="row text-center" style="padding-left:30px; padding-top:30px; margin-top: 35px; ">
+                <div class="row text-center control-grid">
                     <ul id="keydeck" *ngFor="let item of layer.row0; let i = index">
-                      <li [ngClass]="{'active': seletedDeepKey == item}" (click)="pressDeepKey(layer.row0, item, i)">
+                      <li tabindex="0" role="button" (keydown.enter)="$event.target.click()" (keydown.space)="$event.preventDefault(); $event.target.click()" [ngClass]="{'active': seletedDeepKey == item}" (click)="pressDeepKey(layer.row0, item, i)">
                           <span class="regular-name">{{item.name}}</span>
                           <span class="fixed-name">{{item.key_code_name}}</span>
                           <span class="key-color-swatch" [style.background]="keyColor(item)"></span>
                       </li>
                     </ul>
                     <ul id="keydeck" *ngFor="let item of layer.row1; let i = index">
-                      <li [ngClass]="{'active': seletedDeepKey == item}" (click)="pressDeepKey(layer.row1, item, i)">
+                      <li tabindex="0" role="button" (keydown.enter)="$event.target.click()" (keydown.space)="$event.preventDefault(); $event.target.click()" [ngClass]="{'active': seletedDeepKey == item}" (click)="pressDeepKey(layer.row1, item, i)">
                         <span class="regular-name"  style="user-select: none;">{{item.name}}</span>
                         <span class="fixed-name">{{item.key_code_name}}</span>
                           <span class="key-color-swatch" [style.background]="keyColor(item)"></span>
                       </li> 
                     </ul>
                     <ul id="keydeck" *ngFor="let item of layer.row2; let i = index">
-                      <li [ngClass]="{'active': seletedDeepKey == item}" (click)="pressDeepKey(layer.row2, item, i)">
+                      <li tabindex="0" role="button" (keydown.enter)="$event.target.click()" (keydown.space)="$event.preventDefault(); $event.target.click()" [ngClass]="{'active': seletedDeepKey == item}" (click)="pressDeepKey(layer.row2, item, i)">
                         <span class="regular-name" >{{item.name}}</span>
                         <span class="fixed-name">{{item.key_code_name}}</span>
                           <span class="key-color-swatch" [style.background]="keyColor(item)"></span>
                       </li>                    </ul>
                     <ul id="keydeck" *ngFor="let item of layer.row3; let i = index">
-                      <li [ngClass]="{'active': seletedDeepKey == item}" (click)="pressDeepKey(layer.row3, item, i)">
+                      <li tabindex="0" role="button" (keydown.enter)="$event.target.click()" (keydown.space)="$event.preventDefault(); $event.target.click()" [ngClass]="{'active': seletedDeepKey == item}" (click)="pressDeepKey(layer.row3, item, i)">
                         <span class="regular-name">{{item.name}}</span>
                         <span class="fixed-name">{{item.key_code_name}}</span>
                           <span class="key-color-swatch" [style.background]="keyColor(item)"></span>
@@ -80,11 +84,11 @@
         <div class="row gestures-knobs-center mb-3">  
             <div class="col-md-5 mt-3" [hidden]="!mostrarKnobs">
               <div id="knob-container">
-                <h3>Left and Right Knobs</h3>
+                <h3>Knobs</h3><div class="knob-head"><span>Action</span><span>Left knob</span><span>Right knob</span></div>
                 
-                <div class="keydeck-thin">
+                <div class="keydeck-thin knob-control">
                   <div class="description">
-                    <i class="material-icons">rotate_right</i>ClockWise</div>
+                    <i class="material-icons">rotate_right</i>Clockwise</div>
                   <button [ngClass]="{'active': seletedDeepFunctionKey == 'layer.left_encoder_map.cw'}" 
                           (click)="pressDeepFunctionKey('layer.left_encoder_map.cw')">
                     {{GetKeyNameByKeyCode(layer.left_encoder_map.cw)}}
@@ -95,9 +99,9 @@
                   </button>
                 </div>
 
-                <div class="keydeck-thin">
+                <div class="keydeck-thin knob-control">
                   <div class="description">
-                    <i class="material-icons">rotate_left</i>CounterClockWise</div>
+                    <i class="material-icons">rotate_left</i>Counterclockwise</div>
                   <button [ngClass]="{'active': seletedDeepFunctionKey == 'layer.left_encoder_map.ccw'}" 
                           (click)="pressDeepFunctionKey('layer.left_encoder_map.ccw')">
                     {{GetKeyNameByKeyCode(layer.left_encoder_map.ccw)}}
@@ -108,7 +112,7 @@
                   </button>
                 </div>
 
-                <div class="keydeck-thin">
+                <div class="keydeck-thin knob-control">
                   <div class="description">
                     <i class="material-icons">mouse</i>Single click</div>
                   <button [ngClass]="{'active': seletedDeepFunctionKey == 'layer.left_encoder_map.single_press'}" 
@@ -121,7 +125,7 @@
                   </button>
                 </div>
 
-                <div class="keydeck-thin">
+                <div class="keydeck-thin knob-control">
                   <div class="description">
                     <i class="material-icons">double_arrow</i>Double click</div>
                   <button [ngClass]="{'active': seletedDeepFunctionKey == 'layer.left_encoder_map.double_press'}" 
@@ -134,7 +138,7 @@
                   </button>
                 </div>
 
-                <div class="keydeck-thin">
+                <div class="keydeck-thin knob-control">
                   <div class="description">
                     <i class="material-icons">compress</i>Long press</div>
                   <button [ngClass]="{'active': seletedDeepFunctionKey == 'layer.left_encoder_map.long_press'}" 

@@ -7,7 +7,7 @@
                     <h3 class="col-md-12 mt-5 left-align">Network</h3>
                     <div class="col-md-12">
                         <span class="float-right" style="font-size: 12px;">Firmware: {{network.FWVersion}}</span> <br/>
-                        <span class="float-right" style="font-size: 12px;">UI version: V0.5.5</span>
+                        <span class="float-right" style="font-size: 12px;">Editor 0.6.2 beta 1</span>
                     </div>
                 </div>
                 <div class="row"> 
@@ -16,7 +16,7 @@
                     <div class="col-md-6">
                         <div class="form-group mb-3">
                             <label class="form-label">Wifi Network:</label>
-                            <input type="text" class="form-control" [(ngModel)]="network.ssid" pattern=".{32}" title="The field requires Chanel " maxlength="32" required="">
+                            <input type="text" class="form-control" [(ngModel)]="network.ssid" maxlength="31" required="">
                         </div>
                     </div>
                     
@@ -24,7 +24,7 @@
                         <div class="form-group mb-3">
                             <label class="form-label">Password</label>
                             <div class="password-input">
-                                <input type="{{ passwordVisible ? 'text' : 'password' }}" class="form-control" [(ngModel)]="network.pass" pattern=".{64}" title="The field requires Channel" maxlength="64" required>
+                                <input type="{{ passwordVisible ? 'text' : 'password' }}" class="form-control" [(ngModel)]="network.pass" maxlength="63" required>
                                 <div class="toggle-password" (click)="togglePasswordVisibility()">
                                   <mat-icon>{{ passwordVisible ? 'visibility_off' : 'visibility' }}</mat-icon>
                                 </div>
@@ -116,8 +116,7 @@
                             <h3 class="left-align">Wake on approach</h3>
                             <p class="proximity-intro">
                                 Reaching toward the DeepDeck brings the screen back without pressing
-                                anything. Only measured while the screen is off, so it costs nothing
-                                while you are using it.
+                                anything. Choose an idle time in the Screensaver menu on the device.
                             </p>
 
                             <div class="form-group">

@@ -7,8 +7,6 @@ import { v4 as uuidv4 } from 'uuid';
 import { KeyboardService } from 'src/app/core/services/keyboard/keyboard.service';
 
 //técnica de "debounce"
-import { Subject } from 'rxjs';
-import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 
 //FORZAR VISTA ESCRITORIO MOVIL
 import { ViewportScroller } from '@angular/common';
@@ -143,7 +141,10 @@ export class SettingComponent implements OnInit {
   uuid: any;
   pos: any;
   
-  inputChanged: Subject<string> = new Subject<string>();
+  ready = false;
+  loadFailed = false;
+  saving = false;
+  saveFailed = false;
   mostrarKnobs: boolean = false;
   mostrarGestures: boolean = false;
   mostrarDeppDeck: boolean = true;
@@ -174,11 +175,9 @@ export class SettingComponent implements OnInit {
 
     this.activatedRoute.params.subscribe(params => {
       this.uuid = params.id;
-      // console.log(this.uuid);
-      // console.log(this.pos);
-      if(this.uuid) {
-        this.getLayersLayout(this.uuid);
-      }     
+      this.ready = !this.uuid;
+      this.loadFailed = false;
+      if (this.uuid) this.getLayersLayout(this.uuid);
     }); 
   
     this.apiService.getMacros()
@@ -191,23 +190,8 @@ export class SettingComponent implements OnInit {
       );
 
 
-      this.inputChanged
-      .pipe(
-        debounceTime(250), // Espera 250 ms después de la última emisión
-        distinctUntilChanged() // Evita emitir si el valor es igual al anterior
-      )
-      .subscribe((inputValue: string) => {
-        // Invocar al servicio aquí con el valor del input completo
-        this.updateKeyName();
-      });
-
-      this.indexDeepKey='';
-      this.ensureColors(this.layer);
-  }
-
-  onInputChange(event: Event) {
-    const inputValue = (event.target as HTMLInputElement).value;
-    this.inputChanged.next(inputValue);
+    this.indexDeepKey = '';
+    this.ensureColors(this.layer);
   }
 
   cambiarVisibilidad(div: string) {
@@ -265,7 +249,8 @@ export class SettingComponent implements OnInit {
 
   getLayersLayout(uuid){
     this.apiService.getLayersLayout(uuid).subscribe(response => {      
-      this.layer = response; 
+      if (this.uuid !== uuid) return;
+      this.layer = response;
       this.layer.uuid = this.uuid;
       this.ensureColors(this.layer);
       // Search name of the keys by their keycode, and add key_code_name into the later.
@@ -281,6 +266,9 @@ export class SettingComponent implements OnInit {
       for (const item of this.layer.row3) {
         item.key_code_name = this.keyboardService.GetKeyNameByKeyCode(item.key_code)
       }
+      this.ready = true;
+    }, () => {
+      if (this.uuid === uuid) this.loadFailed = true;
     })
   }
 
@@ -313,7 +301,7 @@ export class SettingComponent implements OnInit {
   }
 
   updateKeyName(){
-    this.deepKeys[this.indexDeepKey].name = this.KeyName;
+    if (this.seletedDeepKey) this.seletedDeepKey.name = this.KeyName;
   }
 
   pressDeepFunctionKey(item){   
@@ -327,8 +315,8 @@ export class SettingComponent implements OnInit {
     event.preventDefault();
   }
 
-  saveLayer(){ 
-    
+  saveLayer(){
+    if (!this.ready || this.saving) return;
     const modifiedJson = JSON.parse(JSON.stringify(this.layer));
     for (const item of modifiedJson.row0) {
       delete item.key_code_name;
@@ -343,18 +331,13 @@ export class SettingComponent implements OnInit {
       delete item.key_code_name;
     }
 
-    console.log(modifiedJson);    
-    if(this.uuid){ 
-      this.apiService.updateLayersLayout(modifiedJson).subscribe(response => {
-        console.log(response);
-        this.router.navigate(['/keymap']); 
-      });
-    } else {
-      this.apiService.createLayer(modifiedJson).subscribe(response => {
-        console.log(response);
-        this.router.navigate(['/keymap']); 
-      })
-    }
+    this.saving = true;
+    this.saveFailed = false;
+    const request = this.uuid ? this.apiService.updateLayersLayout(modifiedJson)
+                              : this.apiService.createLayer(modifiedJson);
+    request.subscribe(() => this.router.navigate(['/keymap']), () => {
+      this.saving = false;
+      this.saveFailed = true;
+    });
   }
 }
-

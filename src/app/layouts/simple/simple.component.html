@@ -1,4 +1,9 @@
 <app-header></app-header>
+<nav class="compact" aria-label="Editor">
+    <a routerLink="/keymap" routerLinkActive="chosen">Keys</a>
+    <a routerLink="/macros" routerLinkActive="chosen">Macros</a>
+    <a routerLink="/network" routerLinkActive="chosen">Device</a>
+</nav>
 <mat-sidenav-container>
     <mat-sidenav mode="side" opened="true" style="min-width:60px; background: #F3F3F3;" autosize fixedTopGap="56">
         <app-sidenav></app-sidenav>
