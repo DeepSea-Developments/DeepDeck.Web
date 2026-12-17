@@ -231,6 +231,9 @@ export class ApiService {
       payload.color = led.color;
     }
 
+    for (const field of ['speed', 'S', 'V']) {
+      if (led[field] !== undefined) payload[field] = led[field];
+    }
     const path = preview ? '/api/led/preview' : '/api/led';
     return this.http.post<any>('http://' + this.ipAddress + path, JSON.stringify(payload))
       .pipe(timeout(4000));
@@ -400,7 +403,6 @@ export class ApiService {
 
   errorHandl(error) {
     if (error.status === 403) {
-      alert('Editing is locked. Open Unlock & tools and enter the code from the deck.');
       return throwError(error);
     }
     let errorMessage = '';

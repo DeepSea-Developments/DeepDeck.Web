@@ -101,6 +101,17 @@
                             <small>Applies to every mode, and takes effect as you drag. The LEDs are uncomfortably bright at 100%.</small>
                         </div>
 
+                        <div *ngIf="opcionSeleccionadaLed?.id === 3" class="led-brightness mt-4">
+                            <label for="rainbow-speed">Speed · {{rainbowSpeed}} / 255</label>
+                            <input type="range" class="form-range" id="rainbow-speed" min="1" max="255" [(ngModel)]="rainbowSpeed" (ngModelChange)="onRainbowChange('speed')">
+                            <label for="rainbow-intensity" class="mt-3">Intensity · {{rainbowIntensity}}%</label>
+                            <input type="range" class="form-range" id="rainbow-intensity" min="0" max="100" [(ngModel)]="rainbowIntensity" (ngModelChange)="onRainbowChange('V')">
+                            <small>Sets the effect's light level within the overall brightness.</small>
+                            <label for="rainbow-saturation" class="mt-3">Saturation · {{rainbowSaturation}}%</label>
+                            <input type="range" class="form-range" id="rainbow-saturation" min="0" max="100" [(ngModel)]="rainbowSaturation" (ngModelChange)="onRainbowChange('S')">
+                            <small>Adjust from white to vivid colors. Changes save when you pause.</small>
+                        </div>
+
                         <div class="form-group mt-4 led-color" *ngIf="opcionSeleccionadaLed?.id === 4">
                             <label for="led-color">Solid color:</label>
                             <input type="color" id="led-color"

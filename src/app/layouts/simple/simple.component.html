@@ -1,15 +1,15 @@
-<app-header></app-header>
-<nav class="compact" aria-label="Editor">
+<app-header *ngIf="deck.info?.unlocked"></app-header>
+<nav *ngIf="deck.info?.unlocked" class="compact" aria-label="Editor">
     <a routerLink="/keymap" routerLinkActive="chosen">Keys</a>
     <a routerLink="/macros" routerLinkActive="chosen">Macros</a>
     <a routerLink="/network" routerLinkActive="chosen">Device</a>
 </nav>
 <mat-sidenav-container>
-    <mat-sidenav mode="side" opened="true" style="min-width:60px; background: #F3F3F3;" autosize fixedTopGap="56">
+    <mat-sidenav *ngIf="deck.info?.unlocked" mode="side" opened="true" style="min-width:60px; background: #F3F3F3;" autosize fixedTopGap="56">
         <app-sidenav></app-sidenav>
     </mat-sidenav>
-    <mat-sidenav-content [ngStyle]="stateBar?{'margin-left': '201px'} : {'margin-left': '50px'}">
-        <dd-owner></dd-owner>
-        <router-outlet></router-outlet>
+    <mat-sidenav-content [ngStyle]="!deck.info?.unlocked?{'margin-left':'0'}:stateBar?{'margin-left': '201px'} : {'margin-left': '50px'}">
+        <dd-owner #deck></dd-owner>
+        <router-outlet *ngIf="deck.info?.unlocked"></router-outlet>
     </mat-sidenav-content>
 </mat-sidenav-container>

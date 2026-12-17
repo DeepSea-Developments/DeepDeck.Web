@@ -27,6 +27,15 @@ export class RequestInterceptor implements HttpInterceptor {
 
   intercept(req: HttpRequest<any>, next: HttpHandler):
     Observable<HttpSentEvent | HttpHeaderResponse | HttpProgressEvent | HttpResponse<any> | HttpUserEvent<any>> {
+    // The embedded editor uses a deck-issued cookie. A revoked session must
+    // return to sign-in without waiting for the periodic health poll.
+    const url = new URL(req.url, window.location.href);
+    if (url.origin === window.location.origin && url.pathname.startsWith('/api/')) {
+      return next.handle(req).pipe(catchError(error => {
+        if (error.status === 403) window.dispatchEvent(new Event('deck-access-denied'));
+        return observableThrowError(error);
+      }));
+    }
     const authService = this.injector.get(AuthService);
     const token = authService.getAccessToken();
 

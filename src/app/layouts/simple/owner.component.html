@@ -1,9 +1,28 @@
-<section class="owner" aria-label="Deck tools">
+<section *ngIf="!info?.unlocked" class="signin" aria-label="DeepDeck sign in">
+  <div class="card-body">
+    <div class="brand">DeepDeck <span>Ahuyama</span></div>
+    <ng-container *ngIf="info && !error">
+      <h1>Sign in to your deck</h1>
+      <p>Hold both knobs and choose <strong>Edit code</strong>. Enter the six digits shown on the deck within two minutes.</p>
+      <label class="code-label" for="deck-pin">Edit code</label>
+      <input #pin id="deck-pin" placeholder="000000" inputmode="numeric" maxlength="6" autocomplete="one-time-code"
+        (keyup.enter)="unlock(pin.value);pin.value=''">
+      <label class="remember"><input type="checkbox" [checked]="remember" (change)="remember=$any($event.target).checked">Trust this browser</label>
+      <p class="hint">{{remember?'Skip the code on this browser for up to a year. Only use this on a private computer.':'Sign in for 15 minutes on this computer.'}}</p>
+      <p *ngIf="message" role="alert">{{message}}</p>
+      <button class="submit" [disabled]="busy" (click)="unlock(pin.value);pin.value=''">{{busy?'Signing in…':'Sign in'}}</button>
+      <p class="hint">Use a trusted local network. This connection uses HTTP.</p>
+    </ng-container>
+    <p *ngIf="!info && !error">Checking this browser…</p>
+    <p *ngIf="error" role="alert">{{error}} <button (click)="refresh()">Reconnect</button></p>
+  </div>
+</section>
+<section *ngIf="info?.unlocked" class="owner" aria-label="Deck tools">
   <div class="bar">
     <span class="dot" [class.online]="info"></span>
     <strong>{{info?.version || 'DeepDeck'}}</strong>
-    <span>{{info?.testing ? 'Input paused' : info?.unlocked ? 'Editing' : 'View only'}}</span>
-    <button class="action" (click)="expanded=!expanded; refresh()" [attr.aria-expanded]="expanded">{{expanded?'Close':info?.unlocked?'Deck tools':'Unlock & tools'}}</button>
+    <span>{{info?.testing ? 'Input paused' : info.trusted ? 'Trusted browser' : 'Temporary session'}}</span>
+    <button class="action" (click)="expanded=!expanded; refresh()" [attr.aria-expanded]="expanded">{{expanded?'Close':'Deck tools'}}</button>
   </div>
   <p *ngIf="error" role="alert">{{error}} <button (click)="refresh()">Reconnect</button></p>
   <p *ngIf="info?.recovery" role="alert">Recovery mode. Download a backup before changing settings.</p>
@@ -12,19 +31,13 @@
   </p>
   <div *ngIf="expanded && info" class="panel">
     <div>
-      <h3>{{info.unlocked?'Your deck':'Enable editing'}}</h3>
-      <ng-container *ngIf="!info.unlocked">
-        <p>Hold both knobs to open the deck menu. Choose <b>Edit code</b> and enter the six digits shown on the display. Use a trusted network.</p>
-        <div class="actions">
-          <input #pin placeholder="6 digits" aria-label="Edit code" inputmode="numeric" maxlength="6" autocomplete="off" (keyup.enter)="unlock(pin.value);pin.value=''">
-          <button [disabled]="busy" (click)="unlock(pin.value);pin.value=''">Unlock</button>
-        </div>
-      </ng-container>
-      <ng-container *ngIf="info.unlocked">
+      <h3>Your deck</h3>
+      <p>{{info.trusted?'Signing out removes trust for this browser.':'This session lasts 15 minutes.'}} To sign out everywhere, choose <b>Forget browsers</b> on the deck.</p>
+      <ng-container>
         <p>Release all controls first. Input testing pauses shortcuts for 60 seconds. Watch the last detected control above.</p>
         <div class="actions">
           <button [disabled]="busy || info.testing" (click)="toggleTest()">Test controls</button>
-          <button [disabled]="busy" (click)="lock()">Lock editing</button>
+          <button [disabled]="busy" (click)="lock()">Sign out</button>
         </div>
       </ng-container>
     </div>

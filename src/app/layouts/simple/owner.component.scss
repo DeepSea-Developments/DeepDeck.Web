@@ -18,3 +18,15 @@ summary { cursor:pointer }
 [role=alert] { color:#ffbe95 }
 [role=status] { color:#98e4c8 }
 @media(max-width:420px){.owner {font-size:12px;padding:8px}.bar{gap:6px}.action{padding:6px}}
+
+.signin { min-height: 78vh; display:grid; place-items:center; padding:20px 14px; font:15px/1.5 system-ui,sans-serif; color:#f4f4f4 }
+.card-body { max-width:412px; width:100%; border:1px solid #464646; border-radius:18px; padding:clamp(20px,5vw,36px); background:#1c1d1f; box-sizing:border-box }
+.brand { font-weight:700; color:#ffc34e; font-size:17px }
+.brand span { margin-left:5px; color:#c0c0c0; font-size:14px; font-weight:400 }
+h1 { font:600 25px/1.25 system-ui,sans-serif; color:white; margin:24px 0 10px }
+.code-label { display:block; margin:22px 0 6px; font-weight:600 }
+#deck-pin { font:500 28px/1.3 monospace; text-align:center; letter-spacing:.3em; padding:10px; box-sizing:border-box; width:100%; background:#121314 }
+.remember { display:flex; gap:10px; align-items:center; margin-top:18px; cursor:pointer }
+.remember input { width:18px; height:18px; min-height:0; margin:0; accent-color:#ffc34e }
+.hint { font-size:13px; color:#bfc0c1; margin:6px 0 }
+.submit { width:100%; margin:14px 0 8px; padding:11px; background:#ffc34e; color:#181818; font-weight:700; border:none }

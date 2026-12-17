@@ -73,7 +73,7 @@ describe('Managing layers', () => {
       box.onCancelClick();
       expect(ref.close).not.toHaveBeenCalled();
       saved.error({status});
-      expect(box.error).toContain(status === 403 ? 'Unlock' : 'unconfirmed');
+      expect(box.error).toContain(status === 403 ? 'Sign in' : 'unconfirmed');
       box.onConfirmClick();
       expect(api.deleteElement).toHaveBeenCalledTimes(1);
       box.onCancelClick();

@@ -42,8 +42,11 @@ export class NetworkComponent implements OnInit {
   /* Colour used by the Solid color mode. */
   ledColor: string = '#002878';
 
+  rainbowSpeed = 206;
+  rainbowSaturation = 50;
+  rainbowIntensity = 50;
   ledStatus = '';
-  private pending: {id?:number, color?:string, brightness?:number} = {};
+  private pending: {id?:number, color?:string, brightness?:number, speed?:number, S?:number, V?:number} = {};
   private saveTimer: any;
   private previewTimer: any;
   private previewDue = false;
@@ -99,6 +102,9 @@ export class NetworkComponent implements OnInit {
           if (typeof value.brightness === 'number') {
             this.ledBrightness = value.brightness;
           }
+          if (typeof value.speed === 'number') this.rainbowSpeed = 256 - value.speed;
+          if (typeof value.S === 'number') this.rainbowSaturation = value.S;
+          if (typeof value.V === 'number') this.rainbowIntensity = value.V;
           if (value.color) {
             this.ledColor = value.color;
           }
@@ -204,6 +210,13 @@ export class NetworkComponent implements OnInit {
       this.scheduleLed();
     }
 
+    onRainbowChange(field: 'speed'|'S'|'V') {
+      this.pending.id = 3;
+      this.pending[field] = field === 'speed' ? 256 - this.rainbowSpeed :
+        field === 'S' ? this.rainbowSaturation : this.rainbowIntensity;
+      this.scheduleLed();
+    }
+
     private scheduleLed() {
       this.generation++;
       this.ledStatus = 'Adjusting lights…';
@@ -213,7 +226,7 @@ export class NetworkComponent implements OnInit {
       this.saveTimer = setTimeout(() => {
         this.commitDue = true;
         this.flushLed();
-      }, this.pending.color ? 400 : 200);
+      }, this.pending.color || this.pending.id === 3 ? 400 : 200);
       this.flushLed();
     }
 
@@ -223,7 +236,7 @@ export class NetworkComponent implements OnInit {
       clearTimeout(this.previewTimer);
       const preview = !this.commitDue;
       if (preview) {
-        if (!this.previewDue || this.previewBlocked || !this.pending.color) return;
+        if (!this.previewDue || this.previewBlocked || (this.pending.id !== 3 && this.pending.id !== 4)) return;
         const wait = 100 - (Date.now() - this.lastPreview);
         if (wait > 0) {
           this.previewTimer = setTimeout(() => this.flushLed(), wait);
@@ -253,7 +266,7 @@ export class NetworkComponent implements OnInit {
           if (preview) { this.previewBlocked = true; return; }
           if (generation !== this.generation) return;
           this.ledStatus = error.status === 403
-            ? 'Unlock editing, then press Save to retry.' : 'Save unconfirmed. Check the connection and press Save to retry.';
+            ? 'Sign in again and retry your lighting change.' : 'Save unconfirmed. Check the connection and press Save to retry.';
         }
       });
     }

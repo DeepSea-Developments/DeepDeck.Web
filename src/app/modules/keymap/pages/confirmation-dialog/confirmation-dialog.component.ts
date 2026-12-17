@@ -33,7 +33,7 @@ export class ConfirmationDialogComponent {
       .subscribe({
         next: () => this.dialogRef.close(true),
         error: err => this.error = err.status === 403
-          ? 'Unlock editing on the deck before deleting a layer.'
+          ? 'Sign in again before deleting a layer.'
           : 'Deletion unconfirmed. Close to refresh the list before trying again.'
       });
   }

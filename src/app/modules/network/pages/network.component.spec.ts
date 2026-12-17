@@ -64,7 +64,7 @@ describe('Device settings', ()=>{
     d.onLedColorChange();tick(150);
     d.ledColor='#345678';d.onLedColorChange();tick(410);
     expect(api.previewLed).toHaveBeenCalledTimes(1);
-    expect(d.ledStatus).toContain('Unlock');
+    expect(d.ledStatus).toContain('Sign in');
     d.saveLed();tick(500);
     expect(api.saveLed).toHaveBeenCalledTimes(2);
     expect(api.saveLed.calls.mostRecent().args[0]).toEqual({color:'#345678',id:4});
@@ -91,5 +91,20 @@ describe('Device settings', ()=>{
     previous.next({});previous.complete();
     expect(api.saveLed).toHaveBeenCalledTimes(2);
     expect(api.saveLed.calls.mostRecent().args[0]).toEqual({color:'#010101',id:4});
+  }));
+  it('loads all Rainbow values, preserving zero intensity and saturation',()=>{
+    api.getLed.and.returnValue(of({mode:3,speed:255,S:0,V:0,brightness:20}));
+    d.loadLed();
+    expect([d.rainbowSpeed,d.rainbowSaturation,d.rainbowIntensity,d.ledBrightness]).toEqual([1,0,0,20]);
+  });
+  it('coalesces Rainbow changes and inverts speed without changing global brightness',fakeAsync(()=>{
+    d.rainbowSpeed=255;d.onRainbowChange('speed');
+    d.rainbowIntensity=0;d.onRainbowChange('V');
+    d.rainbowSaturation=99;d.onRainbowChange('S');
+    tick(399);
+    expect(api.saveLed).not.toHaveBeenCalled();
+    expect(api.previewLed.calls.mostRecent().args[0]).toEqual({id:3,speed:1,V:0,S:99});
+    tick(1);
+    expect(api.saveLed).toHaveBeenCalledOnceWith({id:3,speed:1,V:0,S:99});
   }));
 });
