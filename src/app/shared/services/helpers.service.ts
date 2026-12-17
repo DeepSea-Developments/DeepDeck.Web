@@ -1,16 +1,10 @@
 import { Injectable } from '@angular/core';
 import { environment } from 'src/environments/environment';
-import { AuthService } from 'src/app/core/services/auth.service';
 
 @Injectable({
   providedIn: 'root'
 })
 export class HelpersService {
-
-  constructor(
-    public authService: AuthService,
-  ) {
-  }
 
   getBasicApiEndpoint(): string {
     return environment.API_URL;
@@ -18,16 +12,6 @@ export class HelpersService {
 
   getPublicApiEndpoint(): string {
     return environment.API_URL + '/tenant/public';
-  }
-
-  getClientApiEndpoint(): string {
-    const client = this.authService.getClient();
-    if (client) {
-      return environment.API_URL + '/tenant/' + client.id;
-    }
-    else {
-      return environment.API_URL + '/tenant/public';
-    }
   }
 
   roundTo(n, digits): any {

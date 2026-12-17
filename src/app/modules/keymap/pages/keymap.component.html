@@ -5,20 +5,22 @@
                 <h2 class="title">LAYERS</h2>
             </div>
         </div>
-        <table mat-table [dataSource]="layerList" matSort class="col-md-12 mat-elevation-z8">
+        <p *ngIf="error" role="alert">{{error}} <button type="button" (click)="loadLayers()">Reload layers</button></p>
+        <table mat-table [dataSource]="layerList" [attr.aria-busy]="busy" class="col-md-12 mat-elevation-z8">
             <ng-container matColumnDef="pos">
-                <th mat-header-cell *matHeaderCellDef mat-sort-header> Position </th>
+                <th mat-header-cell *matHeaderCellDef> Position </th>
                 <td mat-cell *matCellDef="let element"> {{element.pos}} </td>
             </ng-container>
             <ng-container matColumnDef="name">
-                <th mat-header-cell *matHeaderCellDef mat-sort-header> Name </th>
+                <th mat-header-cell *matHeaderCellDef> Name </th>
                 <td mat-cell *matCellDef="let element"> {{element.name}} </td>
             </ng-container>
             
             <ng-container matColumnDef="active">
-                <th mat-header-cell *matHeaderCellDef mat-sort-header> Active Layer </th>
+                <th mat-header-cell *matHeaderCellDef> Active Layer </th>
                 <td mat-cell *matCellDef="let element">
-                  <button mat-icon-button (click)="toggleActive(element)">
+                  <button mat-icon-button (click)="toggleActive(element)" [disabled]="busy || !!error || lastActive(element)"
+                    [attr.aria-label]="'Active layer ' + element.name" [attr.aria-pressed]="element.active">
                     <mat-icon [ngClass]="{'icon-active': element.active, 'icon-inactive': !element.active}">
                       {{element.active ? 'check' : 'close'}}
                     </mat-icon>
@@ -33,10 +35,10 @@
                     <a [routerLink]="['/keymap/setting/', {id: element.uuid, pos: element.pos}]" class="action_icon"><i
                             class="material-icons left">edit</i></a>
                     
-                    <a (click)="openConfirmationDialog(element)" class="action_icon" style="cursor: pointer;">
-                        <i class="material-icons left">delete</i></a>
-                    <!-- <a (click)="downloadJson(element)" class="action_icon" style="cursor: pointer;">
-                        <i class="material-icons left">file_download</i></a> -->
+                    <button mat-icon-button (click)="openConfirmationDialog(element)" class="action_icon"
+                      [disabled]="busy || !!error || lastActive(element)" [attr.aria-label]="'Delete ' + element.name">
+                        <i class="material-icons left">delete</i>
+                    </button>
 
                 </td>
             </ng-container>
@@ -49,5 +51,6 @@
         <br/>
         <a [routerLink]="['/keymap/setting']" class="layer_buttons">New Layer</a>
     </div>
-    <p class="mt-3">Use Deck tools above to back up, restore or reset mappings.</p>
+    <p class="mt-3">Keep one layer active. To disable or delete the last active layer, activate another one first.</p>
+    <p>Use Deck tools above to back up, restore or reset mappings.</p>
 </div>

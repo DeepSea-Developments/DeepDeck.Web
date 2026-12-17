@@ -1,10 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, Inject } from '@angular/core';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
-import { Inject } from '@angular/core';
 import { ApiService } from 'src/app/core/services/api/api.service';
 import { finalize } from 'rxjs/operators';
-import { Router } from '@angular/router';
-
 
 @Component({
   selector: 'app-confirmation-dialog',
@@ -12,53 +9,32 @@ import { Router } from '@angular/router';
   styleUrls: ['./confirmation-dialog.component.scss'],
 })
 export class ConfirmationDialogComponent {
-  element: any;
+  element: {uuid: string, name: string};
+  isLoading = false;
+  error = '';
 
   constructor(
     public dialogRef: MatDialogRef<ConfirmationDialogComponent>,
-    @Inject(MAT_DIALOG_DATA) public data: any,
-    private apiService: ApiService, // Inject ApiService
-    private router: Router // Inject the Router
+    @Inject(MAT_DIALOG_DATA) data: any,
+    private apiService: ApiService
   ) {
     this.element = data.element;
   }
 
-  isLoading = false;
-
-  onCancelClick(): void {
-    this.dialogRef.close(false);
+  onCancelClick() {
+    if (!this.isLoading) this.dialogRef.close(!!this.error);
   }
 
-  onConfirmClick(): void {
+  onConfirmClick() {
+    if (this.isLoading || this.error) return;
     this.isLoading = true;
-    const uuid = this.element.uuid;
-  
-    this.apiService
-      .deleteElement(uuid)
-      .pipe(
-        finalize(() => {
-          this.isLoading = false;
-        })
-      )
-      .subscribe(
-        (response) => {
-          // Handle successful delete
-          this.dialogRef.close(true);
-  
-          // Reload the current page
-          this.router.navigateByUrl('/', { skipLocationChange: true }).then(() => {
-            this.router.navigate(['/keymap']);
-          });
-  
-        },
-        (error) => {
-          // Handle error and display a message
-          if (error.status === 400) {
-            alert('An error occurred while deleting the element: ' + error.error.message);
-          } else {
-            alert('An error occurred while deleting the element.');
-          }
-        }
-      );
+    this.apiService.deleteElement(this.element.uuid)
+      .pipe(finalize(() => this.isLoading = false))
+      .subscribe({
+        next: () => this.dialogRef.close(true),
+        error: err => this.error = err.status === 403
+          ? 'Unlock editing on the deck before deleting a layer.'
+          : 'Deletion unconfirmed. Close to refresh the list before trying again.'
+      });
   }
 }

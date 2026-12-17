@@ -6,8 +6,7 @@ describe('Delete layer dialog', () => {
     const ref = jasmine.createSpyObj('ref',['close']);
     const api = jasmine.createSpyObj('api',['deleteElement']);
     api.deleteElement.and.returnValue(of({}));
-    const router: any = {navigateByUrl: () => Promise.resolve(), navigate: () => {}};
-    return {ref, api, dialog: new ConfirmationDialogComponent(ref, {element:{uuid:'abc123'}}, api, router)};
+    return {ref, api, dialog: new ConfirmationDialogComponent(ref, {element:{uuid:'abc123'}}, api)};
   };
   it('makes no request on cancel', () => {
     const {dialog,api,ref}=setup();

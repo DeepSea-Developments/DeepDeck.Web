@@ -259,20 +259,8 @@ export class ApiService {
   }
 
   deleteElement(uuid: string): Observable<any> {
-    const url = `http://${this.ipAddress}/api/layers?uuid=${uuid}`;
-  
-    console.log('Sending DELETE request to:', url);
-  
-    return this.http.delete<any>(url).pipe(
-      //retry(1),
-      //catchError((error) => {
-      //  console.error('Error in deleteElement:', error);
-      //  return of({ success: false, message: 'Error deleting the element.' });
-      //}
-      catchError(this.errorHandl)
-    );
+    return this.http.delete<any>(`http://${this.ipAddress}/api/layers`, { params: { uuid } });
   }
-
   // saveCloud(data): Observable<any> {
   //   let headers = new HttpHeaders();
   //   headers = headers.set('Content-Type', 'application/json');
