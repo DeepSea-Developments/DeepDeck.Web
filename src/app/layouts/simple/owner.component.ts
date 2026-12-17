@@ -138,7 +138,7 @@ export class OwnerComponent implements OnInit, OnDestroy {
     this.preview = null;
     if (!file) return;
     await this.perform(async () => {
-      if (file.size !== this.info.profileBytes) throw Error('Choose a compatible DeepDeck .ddp file.');
+      if (file.size !== this.info.profileBytes && file.size !== 4228) throw Error('Choose a compatible DeepDeck .ddp file.');
       this.preview = await (await this.request('profile', file)).json();
       this.file = file;
       this.pending = 'import';

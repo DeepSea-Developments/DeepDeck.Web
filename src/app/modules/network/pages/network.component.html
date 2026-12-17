@@ -85,44 +85,39 @@
                 <div class="row">
                     <div class="col-md-12">
                         
-                        <div class="opciones-container">
-                            <div *ngFor="let opcion of opcionesLeds" class="opcion-card" [class.selected]="opcionSeleccionadaLed === opcion" (click)="opcionSeleccionadaLed = opcion">
-                              <h3>{{ opcion.nombre }}</h3>
-                              <p>{{ opcion.descripcion }}</p>
+                        <div class="lighting">
+                            <div class="effects" role="group" aria-label="Lighting effect">
+                                <button *ngFor="let effect of opcionesLeds" type="button"
+                                    [disabled]="!opcionSeleccionadaLed" [attr.aria-pressed]="effect.id === opcionSeleccionadaLed?.id"
+                                    (click)="selectEffect(effect.id)">{{effect.nombre}}</button>
                             </div>
-                        </div>
-
-                        <div class="form-group mt-5 led-brightness">
-                            <label for="led-brightness">Brightness: {{ ledBrightness }}%</label>
-                            <input type="range" id="led-brightness" class="form-range"
-                                   min="0" max="100" step="1"
-                                   [(ngModel)]="ledBrightness" [ngModelOptions]="{standalone: true}"
-                                   (ngModelChange)="onBrightnessChange()">
-                            <small>Applies to every mode, and takes effect as you drag. The LEDs are uncomfortably bright at 100%.</small>
-                        </div>
-
-                        <div *ngIf="opcionSeleccionadaLed?.id === 3" class="led-brightness mt-4">
-                            <label for="rainbow-speed">Speed · {{rainbowSpeed}} / 255</label>
-                            <input type="range" class="form-range" id="rainbow-speed" min="1" max="255" [(ngModel)]="rainbowSpeed" (ngModelChange)="onRainbowChange('speed')">
-                            <label for="rainbow-intensity" class="mt-3">Intensity · {{rainbowIntensity}}%</label>
-                            <input type="range" class="form-range" id="rainbow-intensity" min="0" max="100" [(ngModel)]="rainbowIntensity" (ngModelChange)="onRainbowChange('V')">
-                            <small>Sets the effect's light level within the overall brightness.</small>
-                            <label for="rainbow-saturation" class="mt-3">Saturation · {{rainbowSaturation}}%</label>
-                            <input type="range" class="form-range" id="rainbow-saturation" min="0" max="100" [(ngModel)]="rainbowSaturation" (ngModelChange)="onRainbowChange('S')">
-                            <small>Adjust from white to vivid colors. Changes save when you pause.</small>
-                        </div>
-
-                        <div class="form-group mt-4 led-color" *ngIf="opcionSeleccionadaLed?.id === 4">
-                            <label for="led-color">Solid color:</label>
-                            <input type="color" id="led-color"
-                                   [(ngModel)]="ledColor" [ngModelOptions]="{standalone: true}"
-                                   (ngModelChange)="onLedColorChange()">
-                            <small>Drag to preview on all keys. The deck saves the color when you pause.</small>
-                        </div>
-
-                        <div class="form-group mb-5 mt-5">
-                            <button type="submit" class="btn btn-primary" (click)="saveLed()">Save</button>
-                            <span class="ms-2" role="status">{{ledStatus}}</span>
+                            <p *ngIf="ledLoadFailed" role="alert">Could not load the lights. <button (click)="loadLed()">Reconnect</button></p>
+                            <ng-container *ngIf="opcionSeleccionadaLed as effect">
+                                <p class="description">{{effect.descripcion}}</p>
+                                <ng-container *ngIf="effect.id !== 0">
+                                    <label for="led-brightness">Brightness <span>{{ledBrightness}}%</span></label>
+                                    <input type="range" id="led-brightness" min="0" max="100"
+                                        [(ngModel)]="ledBrightness" (ngModelChange)="onBrightnessChange()">
+                                </ng-container>
+                                <ng-container *ngIf="effect.speed">
+                                    <label for="led-speed">Speed <span>{{ledSpeed}}%</span></label>
+                                    <input type="range" id="led-speed" min="0" max="100"
+                                        [(ngModel)]="ledSpeed" (ngModelChange)="onAnimationChange('speed')">
+                                </ng-container>
+                                <ng-container *ngIf="effect.saturation">
+                                    <label for="led-saturation">Saturation <span>{{saturation}}%</span></label>
+                                    <input type="range" id="led-saturation" min="0" max="100"
+                                        [(ngModel)]="saturation" (ngModelChange)="onAnimationChange('S')">
+                                </ng-container>
+                                <div class="swatch" *ngIf="effect.color">
+                                    <label for="led-color">Color</label>
+                                    <span>{{ledColor | uppercase}}</span>
+                                    <input type="color" id="led-color" [(ngModel)]="ledColor" (ngModelChange)="onLedColorChange()">
+                                </div>
+                            </ng-container>
+                            <p class="save-state" role="status">{{ledStatus || (opcionSeleccionadaLed ? 'Changes save automatically.' : 'Reading lights…')}}
+                                <button type="button" *ngIf="ledFailed" (click)="saveLed()">Retry</button>
+                            </p>
                         </div>
 
                         <div class="proximity-block" *ngIf="proximity.supported">

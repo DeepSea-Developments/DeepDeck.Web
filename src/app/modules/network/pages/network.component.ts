@@ -24,29 +24,31 @@ export class NetworkComponent implements OnInit {
   }
 
   opcionesLeds = [
-    { id: 0, nombre: 'LEDs Off', descripcion: 'Turn off all LEDs.' },
-    { id: 1, nombre: 'Pulsating LEDs', descripcion: 'The LEDs blink gently in a pulsing pattern.' },
-    { id: 2, nombre: 'Progressive', descripcion: 'The LEDs light up sequentially, creating a progressive effect.' },
-    { id: 3, nombre: 'Rainbow', descripcion: 'The LEDs display a variety of colors in a rainbow-shaped pattern.' },
-    { id: 4, nombre: 'Solid color', descripcion: 'The LEDs display a constant solid color.' },
-    { id: 9, nombre: 'Layer color', descripcion: 'Every mapped key shows the colour of the layer that is active, so you can tell layers apart at a glance.' },
-    { id: 8, nombre: 'Key colors', descripcion: 'Each key shows its own colour. Set them per layer in the layer editor.' }
+    {id:0, nombre:'Off', descripcion:'Turn off the key lights.'},
+    {id:4, nombre:'Solid color', descripcion:'Use one color across all 16 keys.', color:true},
+    {id:3, nombre:'Rainbow', descripcion:'Bands of color travel across the keys.', speed:true, saturation:true},
+    {id:2, nombre:'Progressive', descripcion:'All keys cycle through the spectrum together.', speed:true, saturation:true},
+    {id:12, nombre:'Breathing', descripcion:'Fade gently in and out.', speed:true, color:true},
+    {id:1, nombre:'Pulsating', descripcion:'Tap a key to see two pulses of light.', speed:true, color:true},
+    {id:10, nombre:'Reactive', descripcion:'Tap a key to light it up and watch it fade.', speed:true, color:true},
+    {id:11, nombre:'Ripple', descripcion:'Tap a key to send a wave across the deck.', speed:true, color:true},
+    {id:13, nombre:'Wave', descripcion:'A rainbow gradient sweeps diagonally across the deck.', speed:true, saturation:true},
+    {id:14, nombre:'Heatmap', descripcion:'Repeated taps warm each key from blue to red. Speed controls cooling.', speed:true},
+    {id:9, nombre:'Layer color', descripcion:'Mapped keys use the active layer’s color.'},
+    {id:8, nombre:'Key colors', descripcion:'Set individual colors in the Keys tab.'}
   ];
-
   opcionSeleccionadaLed: any;
-
-  /* Brightness applies to every mode. The default here only matters until
-     loadLed() has heard back from the device. */
-  ledBrightness: number = 50;
-
-  /* Colour used by the Solid color mode. */
-  ledColor: string = '#002878';
-
-  rainbowSpeed = 206;
-  rainbowSaturation = 50;
-  rainbowIntensity = 50;
+  ledBrightness = 50;
+  ledColor = '#002878';
+  ledSpeed = 50;
+  saturation = 100;
   ledStatus = '';
-  private pending: {id?:number, color?:string, brightness?:number, speed?:number, S?:number, V?:number} = {};
+  ledFailed = false;
+  ledLoadFailed = false;
+  private presets = new Map<number,any>();
+  private pending: {id?:number, color?:string, brightness?:number, speed?:number, S?:number} = {};
+  private departing = new Map<number,typeof this.pending>();
+  private committing = -1;
   private saveTimer: any;
   private previewTimer: any;
   private previewDue = false;
@@ -95,23 +97,42 @@ export class NetworkComponent implements OnInit {
       this.apiService.getLed().subscribe(
         value => {
           if (generation !== this.generation || this.destroyed) return;
-          const match = this.opcionesLeds.find(opcion => opcion.id === value.mode);
-          if (match) {
-            this.opcionSeleccionadaLed = match;
+          this.ledLoadFailed = false;
+          for (const item of value.effects || []) this.presets.set(item.mode, item);
+          this.presets.set(value.mode, value);
+          const match = this.opcionesLeds.find(item => item.id === value.mode);
+          if (!match && value.mode === 5) {
+            this.opcionesLeds.push({id:5,nombre:'Mapped keys',descripcion:'One color for keys with an action.',color:true});
           }
-          if (typeof value.brightness === 'number') {
-            this.ledBrightness = value.brightness;
-          }
-          if (typeof value.speed === 'number') this.rainbowSpeed = 256 - value.speed;
-          if (typeof value.S === 'number') this.rainbowSaturation = value.S;
-          if (typeof value.V === 'number') this.rainbowIntensity = value.V;
-          if (value.color) {
-            this.ledColor = value.color;
-          }
-        }
+          this.showEffect(value.mode);
+        },
+        () => { if (generation === this.generation) this.ledLoadFailed = true; }
       );
     }
-    
+
+    private showEffect(id:number) {
+      this.opcionSeleccionadaLed = this.opcionesLeds.find(item => item.id === id);
+      const v = this.presets.get(id) || {};
+      this.ledBrightness = v.brightness ?? 50;
+      this.ledSpeed = Math.round((255 - (v.speed ?? 128)) * 100 / 254);
+      this.saturation = v.S ?? 100;
+      this.ledColor = v.color || '#002878';
+    }
+
+    selectEffect(id:number) {
+      if (!this.opcionSeleccionadaLed || id === this.opcionSeleccionadaLed.id) return;
+      const old = this.opcionSeleccionadaLed.id;
+      // Keep an unfinished slider adjustment when the user switches modes.
+      // A selection with no edits can be superseded without writing it.
+      if (this.generation !== this.committing && Object.keys(this.pending).some(k => k !== 'id')) {
+        this.departing.set(old, {...this.pending,id:old});
+      }
+      this.showEffect(id);
+      this.pending = this.departing.get(id) || {id};
+      this.departing.delete(id);
+      this.scheduleLed();
+    }
+
     loadConfig() {
       this.apiService.getCurrentConfigData(true)
       .subscribe(
@@ -186,12 +207,9 @@ export class NetworkComponent implements OnInit {
     }
 
     saveLed() {
-      if (!this.opcionSeleccionadaLed) {
-        this.ledStatus = 'Choose a mode first.';
-        return;
-      }
+      if (!this.opcionSeleccionadaLed) return;
       this.pending.id = this.opcionSeleccionadaLed.id;
-      if (this.pending.id === 4) this.pending.color = this.ledColor;
+      this.ledFailed = false;
       this.generation++;
       this.commitDue = true;
       clearTimeout(this.saveTimer);
@@ -204,21 +222,25 @@ export class NetworkComponent implements OnInit {
     }
 
     onLedColorChange() {
-      // A picker can be open before the user saves the Solid color card.
-      this.pending.id = 4;
+      this.pending.id = this.opcionSeleccionadaLed?.id ?? 4;
       this.pending.color = this.ledColor;
       this.scheduleLed();
     }
 
-    onRainbowChange(field: 'speed'|'S'|'V') {
-      this.pending.id = 3;
-      this.pending[field] = field === 'speed' ? 256 - this.rainbowSpeed :
-        field === 'S' ? this.rainbowSaturation : this.rainbowIntensity;
+    onAnimationChange(field: 'speed'|'S') {
+      this.pending.id = this.opcionSeleccionadaLed.id;
+      this.pending[field] = field === 'speed' ? 255 - Math.round(this.ledSpeed * 254 / 100) : this.saturation;
       this.scheduleLed();
     }
 
     private scheduleLed() {
       this.generation++;
+      const id = this.pending.id ?? this.opcionSeleccionadaLed?.id;
+      if (id != null) {
+        this.pending.id = id;
+        this.presets.set(id,{...this.presets.get(id),...this.pending});
+      }
+      this.ledFailed = false;
       this.ledStatus = 'Adjusting lights…';
       this.commitDue = false;
       this.previewDue = true;
@@ -226,17 +248,30 @@ export class NetworkComponent implements OnInit {
       this.saveTimer = setTimeout(() => {
         this.commitDue = true;
         this.flushLed();
-      }, this.pending.color || this.pending.id === 3 ? 400 : 200);
+      }, this.pending.id != null ? 400 : 200);
       this.flushLed();
     }
 
     // One request at a time. Retain just the latest values during a slow reply.
     private flushLed() {
-      if (this.destroyed || this.inFlight) return;
+      if (this.inFlight || this.ledFailed) return;
+      if (this.departing.size) {
+        const [id,edit] = this.departing.entries().next().value;
+        this.inFlight = true;
+        this.apiService.saveLed(edit).pipe(finalize(() => {
+          this.inFlight = false;
+          this.flushLed();
+        })).subscribe({
+          next: () => { if (this.departing.get(id) === edit) this.departing.delete(id); },
+          error: () => { this.ledFailed = true; this.ledStatus = 'Could not save the previous effect.'; }
+        });
+        return;
+      }
+      if (this.destroyed && !this.commitDue) return;
       clearTimeout(this.previewTimer);
       const preview = !this.commitDue;
       if (preview) {
-        if (!this.previewDue || this.previewBlocked || (this.pending.id !== 3 && this.pending.id !== 4)) return;
+        if (!this.previewDue || this.previewBlocked || this.pending.id == null) return;
         const wait = 100 - (Date.now() - this.lastPreview);
         if (wait > 0) {
           this.previewTimer = setTimeout(() => this.flushLed(), wait);
@@ -247,31 +282,36 @@ export class NetworkComponent implements OnInit {
       this.previewDue = this.commitDue = false;
       this.inFlight = true;
       const data = {...this.pending};
+      if (!preview) this.committing = this.generation;
       const generation = this.generation;
       const request = preview ? this.apiService.previewLed(data) : this.apiService.saveLed(data);
       request.pipe(finalize(() => {
         this.inFlight = false;
+        this.committing = -1;
         this.flushLed();
       })).subscribe({
         next: result => {
           if (preview || this.destroyed) return;
           this.previewBlocked = false;
           if (generation !== this.generation) return;
-          this.pending = {};
+          this.ledFailed = result.lightingQueued === false;
+          if (!this.ledFailed) this.pending = {};
           this.ledStatus = result.lightingQueued === false
-            ? 'Saved, but the lights did not update. Try Save again.' : 'Saved on the deck.';
+            ? 'Saved, but the lights did not update.' : 'Saved on the deck.';
         },
         error: error => {
           if (this.destroyed) return;
           if (preview) { this.previewBlocked = true; return; }
           if (generation !== this.generation) return;
+          this.ledFailed = true;
           this.ledStatus = error.status === 403
-            ? 'Sign in again and retry your lighting change.' : 'Save unconfirmed. Check the connection and press Save to retry.';
+            ? 'Sign in again and retry your lighting change.' : 'Save unconfirmed. Check the connection.';
         }
       });
     }
 
     ngOnDestroy() {
+      if (this.pending.id != null && !this.ledFailed && this.committing !== this.generation) this.saveLed();
       this.destroyed = true;
       clearTimeout(this.saveTimer);
       clearTimeout(this.previewTimer);

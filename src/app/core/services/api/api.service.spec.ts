@@ -44,9 +44,9 @@ describe('Deck API', () => {
     http.expectNone('http://192.168.1.2/api/led');
   });
   it('preserves partial Rainbow changes and zero saturation',()=>{
-    api.previewLed({id:3,speed:255,S:0,V:32}).subscribe();
+    api.previewLed({id:3,speed:255,S:0}).subscribe();
     const req=http.expectOne('http://192.168.1.2/api/led/preview');
-    expect(JSON.parse(req.request.body)).toEqual({mode:3,speed:255,S:0,V:32});
+    expect(JSON.parse(req.request.body)).toEqual({mode:3,speed:255,S:0});
     req.flush({saved:false,lightingQueued:true});
   });
 });

@@ -46,7 +46,7 @@ describe('Device settings', ()=>{
   it('keeps only the latest values behind a slow preview and serializes Save',fakeAsync(()=>{
     const reply=new Subject();
     api.previewLed.and.returnValue(reply);
-    d.loadLed();
+    api.getLed.and.returnValue(of({mode:4,brightness:10}));d.loadLed();
     d.ledColor='#111111';d.onLedColorChange();
     tick(150);
     d.ledColor='#222222';d.onLedColorChange();
@@ -92,19 +92,45 @@ describe('Device settings', ()=>{
     expect(api.saveLed).toHaveBeenCalledTimes(2);
     expect(api.saveLed.calls.mostRecent().args[0]).toEqual({color:'#010101',id:4});
   }));
-  it('loads all Rainbow values, preserving zero intensity and saturation',()=>{
-    api.getLed.and.returnValue(of({mode:3,speed:255,S:0,V:0,brightness:20}));
+  it('presents 0–100 speed and saturation, without an intensity field',fakeAsync(()=>{
+    api.getLed.and.returnValue(of({mode:3,speed:255,S:0,brightness:20}));
     d.loadLed();
-    expect([d.rainbowSpeed,d.rainbowSaturation,d.rainbowIntensity,d.ledBrightness]).toEqual([1,0,0,20]);
-  });
-  it('coalesces Rainbow changes and inverts speed without changing global brightness',fakeAsync(()=>{
-    d.rainbowSpeed=255;d.onRainbowChange('speed');
-    d.rainbowIntensity=0;d.onRainbowChange('V');
-    d.rainbowSaturation=99;d.onRainbowChange('S');
+    expect([d.ledSpeed,d.saturation,d.ledBrightness]).toEqual([0,0,20]);
+    d.ledSpeed=100;d.onAnimationChange('speed');
+    d.saturation=99;d.onAnimationChange('S');
     tick(399);
     expect(api.saveLed).not.toHaveBeenCalled();
-    expect(api.previewLed.calls.mostRecent().args[0]).toEqual({id:3,speed:1,V:0,S:99});
+    expect(api.previewLed.calls.mostRecent().args[0]).toEqual({id:3,speed:1,S:99});
     tick(1);
-    expect(api.saveLed).toHaveBeenCalledOnceWith({id:3,speed:1,V:0,S:99});
+    expect(api.saveLed).toHaveBeenCalledOnceWith({id:3,speed:1,S:99});
+  }));
+  it('restores the settings for each effect and saves on selection', fakeAsync(()=>{
+    api.getLed.and.returnValue(of({mode:3,speed:1,S:15,brightness:20,
+      effects:[{mode:11,speed:255,brightness:0,color:'#121314'}]}));
+    d.loadLed();d.selectEffect(11);
+    expect([d.ledSpeed,d.ledBrightness,d.ledColor]).toEqual([0,0,'#121314']);
+    tick(410);expect(api.saveLed).toHaveBeenCalledOnceWith({id:11});
+    d.ledBrightness=33;d.onBrightnessChange();d.selectEffect(3);
+    expect([d.ledSpeed,d.saturation,d.ledBrightness]).toEqual([100,15,20]);
+    tick(410);d.selectEffect(11);expect(d.ledBrightness).toBe(33);tick(410);
+    expect(api.saveLed.calls.argsFor(1)[0]).toEqual({id:11,brightness:33});
+  }));
+  it('keeps edits separate when changing effects during a pending preview',fakeAsync(()=>{
+    const pending=new Subject();
+    api.previewLed.and.returnValues(pending,of({}));
+    d.loadLed();d.selectEffect(10);
+    d.ledColor='#224466';d.onLedColorChange();d.selectEffect(12);tick(500);
+    expect(api.saveLed).not.toHaveBeenCalled();
+    pending.complete();
+    expect(api.saveLed.calls.allArgs()).toEqual([[{id:10,color:'#224466'}],[{id:12}]]);
+  }));
+  it('offers color controls only where they affect the selected mode',()=>{
+    expect(d.opcionesLeds.filter(e=>e.color).map(e=>e.id)).toEqual([4,12,1,10,11]);
+    expect(d.opcionesLeds.filter(e=>e.saturation).map(e=>e.id)).toEqual([3,2,13]);
+    expect(d.opcionesLeds.find(e=>e.id===14).speed).toBeTrue();
+  });
+  it('saves the pending effect when navigating to another editor tab',fakeAsync(()=>{
+    d.loadLed();d.selectEffect(2);d.ngOnDestroy();tick(500);
+    expect(api.saveLed).toHaveBeenCalledOnceWith({id:2});
   }));
 });

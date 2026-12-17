@@ -7,46 +7,34 @@ table {
     color: #3F51B4 !important;
 }
 
-.opciones-container {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-}
-
-.opcion-card {
-    background-color: #363434;
-    color: #a1988b;
-    width: 200px;
-    height: 150px;
-    padding: 20px;
-    margin-bottom: 20px;
-    border-radius: 4px;
-    cursor: pointer;
-    transition: background-color 0.3s;
-}
-
-.opcion-card.selected {
-    background-color: #916d17;
-    color: #a6a6a6;
-}
-
-.opcion-card h3 {
-    font-size: 16px;
-    margin-bottom: 10px;
-}
-
-.opcion-card p {
+.lighting {
+  max-width: 680px;
+  .effects {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(136px, 1fr));
+    gap: 7px;
+  }
+  button {
+    border: 1px solid #595959;
+    color: #eee;
+    background: #303030;
+    min-height: 43px;
+    border-radius: 7px;
     font-size: 14px;
-    line-height: 18px;
+    padding: 6px;
+    &:hover, &:focus-visible { border-color: #ffca62; }
+    &[aria-pressed=true] { background: #ffca62; color: #201b12; font-weight: 600; }
+  }
+  .description { margin: 15px 0 22px; color: #d7d7d7; }
+  label { display: flex; justify-content: space-between; margin: 0; }
+  span { color: #ffcf78; font-variant-numeric: tabular-nums; }
+  input[type=range] { width: 100%; height: 32px; margin: 2px 0 12px; accent-color: #ffca62; cursor: pointer; }
+  .swatch { display: flex; gap: 10px; align-items: center; }
+  .swatch span { margin-left: auto; font-family: monospace; }
+  input[type=color] { height: 40px; width: 66px; padding: 2px; border: 1px solid #8b8b8b; border-radius: 6px; background: none; cursor: pointer; }
+  .save-state { margin: 12px 0 24px; color: #c6c6c6; font-size: 13px; }
+  @media(max-width: 520px) { .effects { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 }
-
-@media (max-width: 468px) {
-    .opciones-container {
-      flex-direction: column;
-      align-items: center;
-    }
-}
-
 
 .password-input {
     position: relative;
@@ -89,43 +77,6 @@ button.connected-icon.loading {
     button.connected-icon.red {
     color: red !important; /* Change the color to red or any other desired color */
     }
-/* --- LED brightness and colour ----------------------------------------- */
-
-.led-brightness {
-  max-width: 420px;
-
-  label {
-    display: block;
-    margin-bottom: 0.5rem;
-  }
-
-  input[type="range"] {
-    width: 100%;
-  }
-
-  small {
-    display: block;
-    margin-top: 0.25rem;
-    opacity: 0.7;
-  }
-}
-
-.led-color {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-
-  input[type="color"] {
-    width: 52px;
-    height: 30px;
-    padding: 2px;
-    border: 1px solid #555;
-    border-radius: 4px;
-    background: transparent;
-    cursor: pointer;
-  }
-}
-
 /* --- Wake on approach -------------------------------------------------- */
 
 .proximity-block {

@@ -231,7 +231,7 @@ export class ApiService {
       payload.color = led.color;
     }
 
-    for (const field of ['speed', 'S', 'V']) {
+    for (const field of ['speed', 'S']) {
       if (led[field] !== undefined) payload[field] = led[field];
     }
     const path = preview ? '/api/led/preview' : '/api/led';
