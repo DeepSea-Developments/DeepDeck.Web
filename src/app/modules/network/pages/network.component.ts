@@ -1,6 +1,7 @@
 import { Component, OnInit, Inject } from '@angular/core';
 import {MatDialog, MatDialogRef, MAT_DIALOG_DATA} from '@angular/material/dialog';
 import { ApiService } from 'src/app/core/services/api/api.service';
+import { finalize } from 'rxjs/operators';
 import * as moment from 'moment';
 
 export interface DialogData {
@@ -41,7 +42,17 @@ export class NetworkComponent implements OnInit {
   /* Colour used by the Solid color mode. */
   ledColor: string = '#002878';
 
-  private brightnessTimer: any = null;
+  ledStatus = '';
+  private pending: {id?:number, color?:string, brightness?:number} = {};
+  private saveTimer: any;
+  private previewTimer: any;
+  private previewDue = false;
+  private commitDue = false;
+  private inFlight = false;
+  private destroyed = false;
+  private generation = 0;
+  private lastPreview = -Infinity;
+  private previewBlocked = false;
 
   /* Proximity wake. `supported` is false if the firmware was built without it,
      in which case the controls are hidden rather than lying about being live. */
@@ -77,8 +88,10 @@ export class NetworkComponent implements OnInit {
        start at the defaults above, and the first save would quietly undo a
        brightness or colour set from the on-device menu. */
     loadLed() {
+      const generation = ++this.generation;
       this.apiService.getLed().subscribe(
         value => {
+          if (generation !== this.generation || this.destroyed) return;
           const match = this.opcionesLeds.find(opcion => opcion.id === value.mode);
           if (match) {
             this.opcionSeleccionadaLed = match;
@@ -166,36 +179,89 @@ export class NetworkComponent implements OnInit {
       return this.proximity.threshold <= this.proximity.noise_floor;
     }
 
-    saveLed(){
+    saveLed() {
       if (!this.opcionSeleccionadaLed) {
-        alert("No LED mode loaded from the device yet.");
+        this.ledStatus = 'Choose a mode first.';
         return;
       }
-      this.apiService.saveLed({ id: this.opcionSeleccionadaLed.id }).subscribe(
-        data => {
-          alert("Changes saved.!") 
-        }
-      )
+      this.pending.id = this.opcionSeleccionadaLed.id;
+      if (this.pending.id === 4) this.pending.color = this.ledColor;
+      this.generation++;
+      this.commitDue = true;
+      clearTimeout(this.saveTimer);
+      this.flushLed();
     }
 
-    /* Brightness applies as you drag, so the slider shows what it does. The
-       timer coalesces a drag into one request instead of one per pixel. */
     onBrightnessChange() {
-      if (this.brightnessTimer) {
-        clearTimeout(this.brightnessTimer);
-      }
-      this.brightnessTimer = setTimeout(() => {
-        this.brightnessTimer = null;
-        this.apiService.saveLed({ brightness: this.ledBrightness }).subscribe({error: () => this.loadLed()});
-      }, 200);
+      this.pending.brightness = this.ledBrightness;
+      this.scheduleLed();
     }
 
     onLedColorChange() {
-      this.apiService.saveLed({ color: this.ledColor }).subscribe({error: () => this.loadLed()});
+      // A picker can be open before the user saves the Solid color card.
+      this.pending.id = 4;
+      this.pending.color = this.ledColor;
+      this.scheduleLed();
+    }
+
+    private scheduleLed() {
+      this.generation++;
+      this.ledStatus = 'Adjusting lights…';
+      this.commitDue = false;
+      this.previewDue = true;
+      clearTimeout(this.saveTimer);
+      this.saveTimer = setTimeout(() => {
+        this.commitDue = true;
+        this.flushLed();
+      }, this.pending.color ? 400 : 200);
+      this.flushLed();
+    }
+
+    // One request at a time. Retain just the latest values during a slow reply.
+    private flushLed() {
+      if (this.destroyed || this.inFlight) return;
+      clearTimeout(this.previewTimer);
+      const preview = !this.commitDue;
+      if (preview) {
+        if (!this.previewDue || this.previewBlocked || !this.pending.color) return;
+        const wait = 100 - (Date.now() - this.lastPreview);
+        if (wait > 0) {
+          this.previewTimer = setTimeout(() => this.flushLed(), wait);
+          return;
+        }
+        this.lastPreview = Date.now();
+      }
+      this.previewDue = this.commitDue = false;
+      this.inFlight = true;
+      const data = {...this.pending};
+      const generation = this.generation;
+      const request = preview ? this.apiService.previewLed(data) : this.apiService.saveLed(data);
+      request.pipe(finalize(() => {
+        this.inFlight = false;
+        this.flushLed();
+      })).subscribe({
+        next: result => {
+          if (preview || this.destroyed) return;
+          this.previewBlocked = false;
+          if (generation !== this.generation) return;
+          this.pending = {};
+          this.ledStatus = result.lightingQueued === false
+            ? 'Saved, but the lights did not update. Try Save again.' : 'Saved on the deck.';
+        },
+        error: error => {
+          if (this.destroyed) return;
+          if (preview) { this.previewBlocked = true; return; }
+          if (generation !== this.generation) return;
+          this.ledStatus = error.status === 403
+            ? 'Unlock editing, then press Save to retry.' : 'Save unconfirmed. Check the connection and press Save to retry.';
+        }
+      });
     }
 
     ngOnDestroy() {
-      clearTimeout(this.brightnessTimer);
+      this.destroyed = true;
+      clearTimeout(this.saveTimer);
+      clearTimeout(this.previewTimer);
       clearTimeout(this.proximityTimer);
     }
 

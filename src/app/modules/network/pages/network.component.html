@@ -106,10 +106,12 @@
                             <input type="color" id="led-color"
                                    [(ngModel)]="ledColor" [ngModelOptions]="{standalone: true}"
                                    (ngModelChange)="onLedColorChange()">
+                            <small>Drag to preview on all keys. The deck saves the color when you pause.</small>
                         </div>
 
                         <div class="form-group mb-5 mt-5">
-                            <button type="submit" class="btn btn-primary" (click)="saveLed()">Save </button>
+                            <button type="submit" class="btn btn-primary" (click)="saveLed()">Save</button>
+                            <span class="ms-2" role="status">{{ledStatus}}</span>
                         </div>
 
                         <div class="proximity-block" *ngIf="proximity.supported">

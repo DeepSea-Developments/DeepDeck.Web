@@ -35,4 +35,12 @@ describe('Deck API', () => {
     api.getLayersLayout('abc123').subscribe();
     http.expectOne('http://192.168.1.2/api/layers?uuid=abc123').flush({});
   });
+  it('previews solid color separately from persistent lighting writes',()=>{
+    api.previewLed({id:4,color:'#123456',brightness:0}).subscribe();
+    const req=http.expectOne('http://192.168.1.2/api/led/preview');
+    expect(req.request.method).toBe('POST');
+    expect(JSON.parse(req.request.body)).toEqual({mode:4,color:'#123456',brightness:0});
+    req.flush({saved:false,lightingQueued:true});
+    http.expectNone('http://192.168.1.2/api/led');
+  });
 });

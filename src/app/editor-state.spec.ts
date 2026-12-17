@@ -104,7 +104,7 @@ describe('Owner sessions', () => {
 describe('Wi-Fi settings and wake recovery', () => {
   let page: NetworkComponent, api: any;
   beforeEach(() => {
-    api = jasmine.createSpyObj('api',['saveNetwork','getLed','saveLed','getProximity','saveProximity','getCurrentConfigData','updateIP']);
+    api = jasmine.createSpyObj('api',['saveNetwork','getLed','saveLed','previewLed','getProximity','saveProximity','getCurrentConfigData','updateIP']);
     page = new NetworkComponent(null,api);
     spyOn(window,'alert');
   });
@@ -122,20 +122,23 @@ describe('Wi-Fi settings and wake recovery', () => {
     expect(api.saveNetwork).toHaveBeenCalledTimes(1);
     expect(page.network.pass).toBe('');
   });
-  it('reloads actual values when a settings write fails', fakeAsync(() => {
+  it('keeps the color draft and reloads wake settings when writes fail', fakeAsync(() => {
     api.getLed.and.returnValue(of({mode:4,color:'#112233',brightness:9}));
     api.getProximity.and.returnValue(of({enabled:true,threshold:9}));
+    api.previewLed.and.returnValue(throwError(() => 'offline'));
     api.saveLed.and.returnValue(throwError(() => 'offline'));
     api.saveProximity.and.returnValue(throwError(() => 'offline'));
+    page.ledColor='#56789a';page.ledBrightness=25;
     page.onLedColorChange();
     page.onBrightnessChange();
     page.onProximityEnabledChange();
     page.onProximityThresholdChange();
-    tick(210);
+    tick(410);
     expect(page.proximity.enabled).toBeTrue();
-    expect(page.ledColor).toBe('#112233');
-    expect(page.ledBrightness).toBe(9);
-    expect(api.getLed).toHaveBeenCalledTimes(2);
+    expect(page.ledColor).toBe('#56789a');
+    expect(page.ledBrightness).toBe(25);
+    expect(page.ledStatus).toContain('unconfirmed');
+    expect(api.getLed).not.toHaveBeenCalled();
     expect(api.getProximity).toHaveBeenCalledTimes(2);
   }));
   it('cancels queued writes when leaving the page', fakeAsync(() => {

@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 import { mergeMap } from 'rxjs/operators';
 import { of, Observable, throwError } from 'rxjs';
 import { environment } from 'src/environments/environment';
-import {catchError, retry} from 'rxjs/operators';
+import {catchError, retry, timeout} from 'rxjs/operators';
 
 
 interface JsonLayer {
@@ -208,7 +208,15 @@ export class ApiService {
      fields present here change. It used to send nothing but the mode, which
      meant every mode change also reset saturation, value, speed and
      brightness to zero. */
+  previewLed(led): Observable<any> {
+    return this.sendLed(led, true);
+  }
+
   saveLed(led): Observable<any> {
+    return this.sendLed(led, false);
+  }
+
+  private sendLed(led, preview: boolean): Observable<any> {
     const payload: any = {};
 
     /* Only the fields the caller actually set. Sending a field the user did not
@@ -223,9 +231,9 @@ export class ApiService {
       payload.color = led.color;
     }
 
-    return this.http.post<any>(`http://${this.ipAddress}/api/led`, JSON.stringify(payload)).pipe(
-      catchError(this.errorHandl)
-    );
+    const path = preview ? '/api/led/preview' : '/api/led';
+    return this.http.post<any>('http://' + this.ipAddress + path, JSON.stringify(payload))
+      .pipe(timeout(4000));
   }
 
   getProximity(): Observable<any> {
