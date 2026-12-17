@@ -145,7 +145,7 @@ export class NetworkComponent implements OnInit {
     }
 
     onProximityEnabledChange() {
-      this.apiService.saveProximity({ enabled: this.proximity.enabled }).subscribe();
+      this.apiService.saveProximity({ enabled: this.proximity.enabled }).subscribe({error: () => this.loadProximity()});
     }
 
     /* Applies as you drag, coalesced into one request per gesture. Sends only
@@ -156,7 +156,7 @@ export class NetworkComponent implements OnInit {
       }
       this.proximityTimer = setTimeout(() => {
         this.proximityTimer = null;
-        this.apiService.saveProximity({ threshold: this.proximity.threshold }).subscribe();
+        this.apiService.saveProximity({ threshold: this.proximity.threshold }).subscribe({error: () => this.loadProximity()});
       }, 200);
     }
 
@@ -186,12 +186,17 @@ export class NetworkComponent implements OnInit {
       }
       this.brightnessTimer = setTimeout(() => {
         this.brightnessTimer = null;
-        this.apiService.saveLed({ brightness: this.ledBrightness }).subscribe();
+        this.apiService.saveLed({ brightness: this.ledBrightness }).subscribe({error: () => this.loadLed()});
       }, 200);
     }
 
     onLedColorChange() {
-      this.apiService.saveLed({ color: this.ledColor }).subscribe();
+      this.apiService.saveLed({ color: this.ledColor }).subscribe({error: () => this.loadLed()});
+    }
+
+    ngOnDestroy() {
+      clearTimeout(this.brightnessTimer);
+      clearTimeout(this.proximityTimer);
     }
 
     onTabHeaderFocusChanged(event: FocusEvent): void {

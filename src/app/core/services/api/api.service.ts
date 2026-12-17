@@ -373,12 +373,6 @@ export class ApiService {
     return throwError("Layer json not valid");
   }
 
-  restoreDefaultSettings(): Observable<any> {        
-      return this.http.put<any>(`http://${this.ipAddress}/api/layers/restore`, null).pipe(
-      catchError(this.errorHandl)
-      );
-  }
-
    createLayer(data): Observable<any> {  
     if(validateJsonLayer(data,true))
     {
@@ -409,6 +403,10 @@ export class ApiService {
   }
 
   errorHandl(error) {
+    if (error.status === 403) {
+      alert('Editing is locked. Open Unlock & tools and enter the code from the deck.');
+      return throwError(error);
+    }
     let errorMessage = '';
     if (error.error instanceof ErrorEvent) {
       // Get client-side error

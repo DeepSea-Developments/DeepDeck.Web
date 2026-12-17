@@ -1,3 +1,5 @@
+import { MenuItems } from '../../core/menu/menu-items/menu-items';
+import { RouterTestingModule } from '@angular/router/testing';
 import { LayoutModule } from '@angular/cdk/layout';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
@@ -16,7 +18,8 @@ describe('SidenavComponent', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [SidenavComponent],
-      imports: [
+      providers: [MenuItems],
+      imports: [RouterTestingModule,
         NoopAnimationsModule,
         LayoutModule,
         MatButtonModule,

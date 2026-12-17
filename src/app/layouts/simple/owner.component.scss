@@ -1,0 +1,20 @@
+.owner { margin:12px auto 18px; width:94%; max-width:1160px; background:#1c1d1f; color:#eee; border:1px solid #464646; border-radius:10px; padding:10px 14px; font:14px/1.5 system-ui,sans-serif; }
+.bar,.actions { display:flex; align-items:center; flex-wrap:wrap; gap:8px }
+.bar span { color:#c9c9c9 }
+.dot { width:8px; height:8px; background:#aaa; border-radius:50% }
+.online { background:#69d8ad }
+button,input { border:1px solid #696969; background:#292929; border-radius:6px; padding:7px 11px; color:white; min-height:38px }
+button { cursor:pointer }
+button:hover,button:focus-visible { border-color:#ffbe33 }
+button:disabled { opacity:.55; cursor:default }
+input { width:110px; letter-spacing:.08em }
+.action { margin-left:auto; color:#ffca62; border-color:#b9862d }
+.panel { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr)); gap:20px; border-top:1px solid #444; margin-top:12px; padding:14px 0 6px }
+h3 { color:#ffca62; font-size:16px; font-weight:600; margin:0 }
+p { margin:7px 0 12px; overflow-wrap:anywhere }
+summary { cursor:pointer }
+.confirm { border-left:3px solid #ffca62; padding:5px 10px; margin-top:12px }
+.confirm button { margin:0 5px 6px 0 }
+[role=alert] { color:#ffbe95 }
+[role=status] { color:#98e4c8 }
+@media(max-width:420px){.owner {font-size:12px;padding:8px}.bar{gap:6px}.action{padding:6px}}

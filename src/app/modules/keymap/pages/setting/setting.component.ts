@@ -168,7 +168,7 @@ export class SettingComponent implements OnInit {
     const isMobile = this.isMobileDevice();
   
     if (isMobile) {
-      console.log('forceDesktopView')
+
       //this.forceDesktopView();
       
     }
@@ -276,19 +276,19 @@ export class SettingComponent implements OnInit {
     this.seletedBoard = name;   
     this.KeyName = name; 
     if(this.seletedDeepKey) {    
-      console.log(this.seletedDeepKey); 
+
       Object.assign(this.deepKeys[this.indexDeepKey], {name, key_code, key_code_name});      
     }
     if(this.seletedDeepFunctionKey) {   
-      console.log(this.seletedDeepFunctionKey);
-      console.log(name,key_code,key_code_name); 
+
+
       
       
       // this.layer.left_encoder_map.cw = key_code;   
       const path = this.seletedDeepFunctionKey.split('.');
       const last = path.pop();
       path.reduce((obj, k) => obj[k], this as any)[last] = key_code;
-      console.log(this.layer.left_encoder_map.cw)   
+
     }
   }
 
@@ -307,7 +307,6 @@ export class SettingComponent implements OnInit {
   pressDeepFunctionKey(item){   
     this.seletedDeepKey = null; 
 
-    console.log(item);
     this.seletedDeepFunctionKey = item; 
   }
 

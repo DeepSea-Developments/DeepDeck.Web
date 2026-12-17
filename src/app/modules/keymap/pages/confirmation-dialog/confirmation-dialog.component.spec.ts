@@ -1,25 +1,25 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-
 import { ConfirmationDialogComponent } from './confirmation-dialog.component';
+import { of } from 'rxjs';
 
-describe('ConfirmationDialogComponent', () => {
-  let component: ConfirmationDialogComponent;
-  let fixture: ComponentFixture<ConfirmationDialogComponent>;
-
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
-      declarations: [ ConfirmationDialogComponent ]
-    })
-    .compileComponents();
-  }));
-
-  beforeEach(() => {
-    fixture = TestBed.createComponent(ConfirmationDialogComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
+describe('Delete layer dialog', () => {
+  const setup = () => {
+    const ref = jasmine.createSpyObj('ref',['close']);
+    const api = jasmine.createSpyObj('api',['deleteElement']);
+    api.deleteElement.and.returnValue(of({}));
+    const router: any = {navigateByUrl: () => Promise.resolve(), navigate: () => {}};
+    return {ref, api, dialog: new ConfirmationDialogComponent(ref, {element:{uuid:'abc123'}}, api, router)};
+  };
+  it('makes no request on cancel', () => {
+    const {dialog,api,ref}=setup();
+    dialog.onCancelClick();
+    expect(api.deleteElement).not.toHaveBeenCalled();
+    expect(ref.close).toHaveBeenCalledWith(false);
   });
-
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  it('deletes the selected ID only', () => {
+    const {dialog,api,ref}=setup();
+    dialog.onConfirmClick();
+    expect(api.deleteElement).toHaveBeenCalledOnceWith('abc123');
+    expect(ref.close).toHaveBeenCalledWith(true);
+    expect(dialog.isLoading).toBeFalse();
   });
 });

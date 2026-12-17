@@ -7,8 +7,9 @@ import { MatButtonModule } from '@angular/material/button';
 import { SharedModule } from '../../shared/shared.module';
 import { HeaderModule } from '../header/header.module';
 import { SideNavModule } from '../sidenav/sidenav.module';
+import { OwnerComponent } from './owner.component';
 @NgModule({
-  declarations: [SimpleComponent],
+  declarations: [SimpleComponent, OwnerComponent],
   imports: [
     CommonModule,
     MatToolbarModule,

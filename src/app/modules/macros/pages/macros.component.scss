@@ -386,3 +386,7 @@ table {
   padding: 5px;
   margin: 5px;
 }
+
+.macro-draft { display:flex; flex-wrap:wrap; gap:8px; margin:8px 0 16px }
+.macro-draft button { min-height:40px; background:#373737; border:1px solid #676767; color:white; border-radius:5px }
+.macro-draft button:disabled { color:#999 }

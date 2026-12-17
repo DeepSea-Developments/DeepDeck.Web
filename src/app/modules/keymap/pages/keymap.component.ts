@@ -67,20 +67,6 @@ export class KeymapComponent implements OnInit {
     ]
   }
 
-  RestoreToDefault()
-  {
-    this.apiService.restoreDefaultSettings().subscribe(response => {      
-      // Reload the current page
-      this.router.navigateByUrl('/', { skipLocationChange: true }).then(() => {
-      this.router.navigate(['/keymap']);
-      });
-    });
-  }
-
-  refreshLayer(event) {
-
-  }
-
   refreshMacro(event) {
 
   }

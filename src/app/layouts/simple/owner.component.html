@@ -1,0 +1,60 @@
+<section class="owner" aria-label="Deck tools">
+  <div class="bar">
+    <span class="dot" [class.online]="info"></span>
+    <strong>{{info?.version || 'DeepDeck'}}</strong>
+    <span>{{info?.testing ? 'Input paused' : info?.unlocked ? 'Editing' : 'View only'}}</span>
+    <button class="action" (click)="expanded=!expanded; refresh()" [attr.aria-expanded]="expanded">{{expanded?'Close':info?.unlocked?'Deck tools':'Unlock & tools'}}</button>
+  </div>
+  <p *ngIf="error" role="alert">{{error}} <button (click)="refresh()">Reconnect</button></p>
+  <p *ngIf="info?.recovery" role="alert">Recovery mode. Download a backup before changing settings.</p>
+  <p *ngIf="info?.testing" role="status">{{eventName(info.event % 64)}} · {{seen.size}} / 32
+    <button [disabled]="busy" (click)="toggleTest()">End test</button>
+  </p>
+  <div *ngIf="expanded && info" class="panel">
+    <div>
+      <h3>{{info.unlocked?'Your deck':'Enable editing'}}</h3>
+      <ng-container *ngIf="!info.unlocked">
+        <p>Hold both knobs to open the deck menu. Choose <b>Edit code</b> and enter the six digits shown on the display. Use a trusted network.</p>
+        <div class="actions">
+          <input #pin placeholder="6 digits" aria-label="Edit code" inputmode="numeric" maxlength="6" autocomplete="off" (keyup.enter)="unlock(pin.value);pin.value=''">
+          <button [disabled]="busy" (click)="unlock(pin.value);pin.value=''">Unlock</button>
+        </div>
+      </ng-container>
+      <ng-container *ngIf="info.unlocked">
+        <p>Release all controls first. Input testing pauses shortcuts for 60 seconds. Watch the last detected control above.</p>
+        <div class="actions">
+          <button [disabled]="busy || info.testing" (click)="toggleTest()">Test controls</button>
+          <button [disabled]="busy" (click)="lock()">Lock editing</button>
+        </div>
+      </ng-container>
+    </div>
+    <div>
+      <h3>Status</h3>
+      <p>Bluetooth {{info.bluetooth?'connected':'disconnected'}} · {{info.hotspot?'Setup hotspot':'Wi-Fi'}}<br>
+        {{info.layers}} layers · {{info.macros}} macros · Revision {{info.revision}}<br>
+        {{info.uptime}} s uptime · {{info.errors}} storage errors</p>
+      <details><summary>Memory & restart</summary>
+        <p>Free {{info.freeHeap}} B · Minimum {{info.lowHeap}} B · Largest block {{info.largest}} B · Reset code {{info.reset}}</p>
+      </details>
+    </div>
+    <div *ngIf="info.unlocked">
+      <h3>Backup & recovery</h3>
+      <p>Includes layers, macros, lighting and wake settings. Excludes Wi-Fi credentials, Bluetooth pairing and advanced mappings.</p>
+      <div class="actions">
+        <button (click)="backup()" [disabled]="busy">Download backup</button>
+        <button [disabled]="busy" (click)="pick.click()">Import</button>
+        <input #pick hidden type="file" accept=".ddp" (change)="inspect(pick.files[0]);pick.value=''">
+        <button (click)="pending='undo'" [disabled]="busy || info.revision < 2">Undo last save</button>
+        <button (click)="pending='reset'" [disabled]="busy">Reset mappings</button>
+      </div>
+      <div class="confirm" *ngIf="pending">
+        <p *ngIf="pending==='import'">Replace {{info.layers}} layers and {{info.macros}} macros with {{preview.layers}} layers ({{preview.names.join(', ')}}) and {{preview.macros}} macros? Lighting ({{preview.brightness}}%) and wake settings also change.</p>
+        <p *ngIf="pending==='reset'">Reset all layers, key colors and macros to factory defaults? Your current mappings will be replaced. Download a backup first.</p>
+        <p *ngIf="pending==='undo'">Restore the previous saved profile and reload the editor? Unsaved changes will be lost.</p>
+        <button [disabled]="busy" (click)="pending=''">Cancel</button>
+        <button [disabled]="busy" (click)="confirm()">Confirm {{pending}}</button>
+      </div>
+    </div>
+  </div>
+  <p *ngIf="message" role="status">{{message}}</p>
+</section>

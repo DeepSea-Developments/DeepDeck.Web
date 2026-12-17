@@ -1,43 +1,9 @@
-import { LayoutModule } from '@angular/cdk/layout';
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { NoopAnimationsModule } from '@angular/platform-browser/animations';
-import { MatButtonModule } from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon';
-import { MatListModule } from '@angular/material/list';
-import { MatSidenavModule } from '@angular/material/sidenav';
-import { MatToolbarModule } from '@angular/material/toolbar';
-
-import { SidenavComponent } from '../sidenav/sidenav.component';
-
-describe('SidenavComponent', () => {
-  let component: SidenavComponent;
-  let fixture: ComponentFixture<SidenavComponent>;
-
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
-      declarations: [SidenavComponent],
-      imports: [
-        NoopAnimationsModule,
-        LayoutModule,
-        MatButtonModule,
-        MatIconModule,
-        MatListModule,
-        MatSidenavModule,
-        MatToolbarModule,
-      ]
-    }).compileComponents();
-  }));
-
-  beforeEach(() => {
-    fixture = TestBed.createComponent(SidenavComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
+import { HeaderComponent } from './header.component';
+import { of } from 'rxjs';
+describe('HeaderComponent', () => {
+  it('tracks the current route without query data', () => {
+    const route: any = {events: of({}), url: '/network?view=led'};
+    const header = new HeaderComponent(route, null, null, null);
+    expect(header.path).toBe('/network');
   });
-
-  it('should compile', () => {
-    expect(component).toBeTruthy();
-  });
-
-  
-
 });
